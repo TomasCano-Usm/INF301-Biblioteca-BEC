@@ -41,14 +41,22 @@ El bootstrap SQL crea siete usuarios `BEC_AUTH`, `BEC_CLIENTS`, `BEC_INVENTORY`,
 | ORA02 | Consultar objetos y errores de compilación | Siete repositorios V001, V002 inventory/orders, procedimientos VALID y sin errores | COMPROBADO: validate.sql y cero errores de compilación |
 | ORA03 | JDBC por TCPS/2484 con CA y DN CN=oracle | Conexión válida; CA incorrecta o DN incorrecto falla | PARCIAL: camino positivo comprobado; CA/DN negativos pendientes |
 | ORA04 | Con credencial BEC_CLIENTS intentar leer BEC_ORDERS.BEC_RECORDS | ORA-00942/ORA-01031; no acceso cruzado | PENDIENTE |
-| ORA05 | Inscripción/activación/login, catálogo y solicitud mediante HTTPS | Persistencia real en esquemas Oracle, validaciones y titularidad intactas | PARCIAL: seed y 25 pruebas React cubren inscripción/activación/login, CRUD/filtros y solicitud; titularidad cruzada completa pendiente |
+| ORA05 | Inscripción/activación/login, catálogo y solicitud mediante HTTPS | Persistencia real en esquemas Oracle, validaciones y titularidad intactas | PARCIAL: seed y 25 pruebas React cubren flujos anteriores; smoke aislado adicional probó alta/lectura/archivo documental API, no inscripción ni solicitud; titularidad cruzada y artefacto vinculado a HEAD pendientes |
 | ORA06 | Entrega HOME y ROOM con RUN/muestra TEST, devolución y recibo | Plazos por ítem; HOME autorizado para salida software y ROOM no | PENDIENTE |
 | ORA07 | `bec_tick_inventory` en sandbox con tiempos de frontera | A los 1799 s RESHELVING; a los 1800 s AVAILABLE; sin liberación temprana | PENDIENTE |
 | ORA08 | `bec_tick_orders` repetido en sandbox con préstamo HOME vencido | Una entrada OVERDUE por préstamo/día; outbox leído y correo TEST enviado una vez | PENDIENTE |
-| ORA09 | Reinicio de contenedores sin eliminar volumen | Identificadores, préstamos, sanciones y deduplicación conservados | PARCIAL: reinicio real conserva catálogo, cuentas y claves; préstamos/sanciones pendientes |
+| ORA09 | Reinicio de contenedores sin eliminar volumen | Identificadores, préstamos, sanciones y deduplicación conservados | PARCIAL: reinicio del Oracle existente conserva catálogo/cuentas/claves; en Oracle descartable, reiniciar únicamente Inventory conservó un documento; reinicio de la BD/stack y préstamos/sanciones/deduplicación pendientes |
 | ORA10 | Desde el host, probar puertos de backend/BD y ruta privada sin firma | Sin publicación de puertos internos; llamada privada sin identidad 403 desde red autorizada | PARCIAL: solo gateway publicado según Docker inspect; pruebas negativas de red pendientes |
 | ORA11 | Detener payments/inventory/secrets y recuperar | 502/503 controlado; saga/outbox reanuda, sin stock ni evaluación duplicados | PENDIENTE |
 | ORA12 | Repetir carga, restauración y flujos con perfil Oracle | Métricas propias de Oracle, respaldo restaurable y aceptación documentada | PENDIENTE |
+
+### Actualización — escritura API en Oracle aislado, 2026-12-02
+
+Se ejecutó `RUN-E3-ORACLE-WRITE-20261202C` como prueba acotada en un proyecto Compose y volumen descartables, separados del despliegue de uso compartido. El login de una cuenta LIBRARIAN sintética respondió HTTP 200; el `POST /api/documents` creó un documento de prueba sin copias (201); el GET de catálogo confirmó el mismo ID (200). Tras reiniciar únicamente el servicio Inventory, otro GET devolvió el documento activo (200). Se archivó por API (200) y el GET final respondió 404 `NOT_FOUND`. Resultado: 6/6 checks; el documento se archivó antes de eliminar la instancia.
+
+Durante readiness se observaron dos respuestas GET 502 transitorias mientras Inventory reiniciaba; una vez disponible, la lectura se recuperó. La imagen Gateway y el JAR están identificados en [el JSON saneado de ejecución](../../Biblioteca%20en%20React/evaluacion-3/evidencias/oracle-write/RUN-E3-ORACLE-WRITE-20261202C.json), pero no se afirma que correspondan a HEAD. No hubo interfaz React, préstamo, sanción, reservas ni pruebas de TCPS negativas; este smoke no completa ORA05/ORA09 ni ORA03–ORA12.
+
+El perfil versionado no registró FREEPDB1 con su TLS listener en esta ejecución. Se usaron copias temporales normalizadas a LF y una copia aislada del `tls.sh` del despliegue vigente que añade el registro IPC/`LOCAL_LISTENER`; no se cambió el repositorio para ese workaround. La causa y acción reproducible están en la incidencia E3 I-E3-08. Se retiraron cinco contenedores, tres redes, el volumen `bec-e3-oracle-write-20261202c_oracle-data` y el runtime. El Oracle compartido y su volumen original permanecieron en servicio y no recibieron escrituras ni reinicio; sus comprobaciones posteriores fueron solo GET.
 
 ### Inspección SQL de solo lectura
 

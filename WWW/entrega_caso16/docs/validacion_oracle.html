@@ -15,11 +15,19 @@ code{font-family:Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
 img{display:block;max-width:100%;max-height:225mm;object-fit:contain;margin:14px auto}
 blockquote{border-left:4px solid #12858b;padding-left:12px;color:#435567}
 hr{border:0;border-top:1px solid #c4d4da}
-</style><body><h1>Protocolo de aceptación Oracle — NO EJECUTADO</h1>
-<p><strong>Estado de esta entrega:</strong> pendiente. En el WSL de construcción no está habilitado Docker Engine. Las 23 pruebas Java, las 13 comprobaciones de interfaz y el spike de carga corresponden a H2 en archivo. No prueban compatibilidad PL/SQL, wallets, imagen Oracle ni redes Docker. Este documento permite completar esas pruebas en una máquina habilitada, sin confundir preparación con aceptación.</p>
+</style><body><h1>Protocolo de aceptación Oracle — ejecución parcial comprobada</h1>
+<p><strong>Actualización 21-11-2026:</strong> Docker/WSL ya está habilitado. Se construyó la
+imagen con Java/Oracle PKI, se recuperó el volumen original y se comprobaron
+los siete esquemas, V001/V002, ambos procedimientos <code>VALID</code>, JDBC/TCPS positivo,
+sembrado y <strong>25 comprobaciones del React contra Oracle</strong>. Evidencia:
+<a href="../evidencias/oracle/arranque.json">arranque y validación saneada</a> y
+<code>WWW/Biblioteca en React/evidencias-oracle/react.json</code>.</p>
+<p>La aceptación completa no está cerrada: la tabla distingue pruebas completas,
+parciales y pendientes. Los JUnit H2, la interfaz anterior y las mediciones
+históricas conservan su perfil; no se convierten en resultados Oracle.</p>
 <h2>Preparación</h2>
 <ol>
-<li>Instalar Docker Engine/Compose v2, JDK 21, Python y las dependencias del README. Reservar al menos 6 GB para aplicaciones y Oracle.</li>
+<li>Instalar Docker Engine/Compose compatible, JDK 21, Python y las dependencias del README. Reservar al menos 6 GB para aplicaciones y Oracle.</li>
 <li>Detener el laboratorio local si ocupa el puerto 8443. No reutilizar <code>.runtime</code> H2.</li>
 <li>Ejecutar desde la raíz:</li>
 </ol>
@@ -28,7 +36,12 @@ python3 scripts/deploy.py config --profile oracle
 python3 scripts/deploy.py up --profile oracle
 python3 scripts/deploy.py ps --profile oracle
 </code></pre>
-<p><code>init</code> genera <code>.runtime-docker-oracle</code>, secretos por consumidor, certificados, wallet PKCS12 y SQL de inicialización con contraseñas aleatorias. <code>up</code> ajusta el propietario de los archivos <strong>generados para Oracle</strong> al UID 54321 mediante un contenedor auxiliar, sin cambiar permisos de otros archivos. La configuración renderizada incluye rutas privadas; no publicarla junto con logs de inicialización de Oracle, que pueden contener su contraseña administrativa aleatoria.</p>
+<p><code>init</code> se ejecuta <strong>solo si el runtime no existe</strong>; no repetirlo para recuperar
+el volumen actual. Genera <code>.runtime-docker-oracle</code>, secretos por consumidor,
+certificados, wallet PKCS12 y SQL con claves aleatorias. <code>up</code> ajusta únicamente
+los archivos <strong>generados para Oracle</strong> al UID 54321. No se necesita introducir
+una contraseña Oracle manual. Véase <a href="recuperacion_oracle.md">recuperación y credenciales</a>.
+No publicar el runtime ni logs iniciales que puedan contener la clave administrativa.</p>
 <p>El bootstrap SQL crea siete usuarios <code>BEC_AUTH</code>, <code>BEC_CLIENTS</code>, <code>BEC_INVENTORY</code>, <code>BEC_ORDERS</code>, <code>BEC_PAYMENTS</code>, <code>BEC_NOTIFICATIONS</code>, <code>BEC_MAIL</code>; se conecta como cada propietario antes de crear sus objetos. No otorga <code>SELECT ANY TABLE</code>, DBA ni acceso cruzado. Gateway y GraphQL no reciben usuario Oracle ni red de datos.</p>
 <h2>Lista de aceptación con evidencia obligatoria</h2>
 <table>
@@ -45,19 +58,19 @@ python3 scripts/deploy.py ps --profile oracle
 <td>ORA01</td>
 <td>Versión de imagen/Oracle, <code>compose ps</code>, registro de digest y recursos</td>
 <td>Imagen descargada, Oracle y diez aplicaciones estables</td>
-<td>PENDIENTE</td>
+<td>COMPROBADO: arranque; digest, límites y 11 contenedores en arranque.json. No es un soak de producción</td>
 </tr>
 <tr>
 <td>ORA02</td>
 <td>Consultar objetos y errores de compilación</td>
 <td>Siete repositorios V001, V002 inventory/orders, procedimientos VALID y sin errores</td>
-<td>PENDIENTE</td>
+<td>COMPROBADO: validate.sql y cero errores de compilación</td>
 </tr>
 <tr>
 <td>ORA03</td>
 <td>JDBC por TCPS/2484 con CA y DN CN=oracle</td>
 <td>Conexión válida; CA incorrecta o DN incorrecto falla</td>
-<td>PENDIENTE</td>
+<td>PARCIAL: camino positivo comprobado; CA/DN negativos pendientes</td>
 </tr>
 <tr>
 <td>ORA04</td>
@@ -69,7 +82,7 @@ python3 scripts/deploy.py ps --profile oracle
 <td>ORA05</td>
 <td>Inscripción/activación/login, catálogo y solicitud mediante HTTPS</td>
 <td>Persistencia real en esquemas Oracle, validaciones y titularidad intactas</td>
-<td>PENDIENTE</td>
+<td>PARCIAL: seed y 25 pruebas React cubren flujos anteriores; smoke aislado adicional probó alta/lectura/archivo documental API, no inscripción ni solicitud; titularidad cruzada y artefacto vinculado a HEAD pendientes</td>
 </tr>
 <tr>
 <td>ORA06</td>
@@ -93,13 +106,13 @@ python3 scripts/deploy.py ps --profile oracle
 <td>ORA09</td>
 <td>Reinicio de contenedores sin eliminar volumen</td>
 <td>Identificadores, préstamos, sanciones y deduplicación conservados</td>
-<td>PENDIENTE</td>
+<td>PARCIAL: reinicio del Oracle existente conserva catálogo/cuentas/claves; en Oracle descartable, reiniciar únicamente Inventory conservó un documento; reinicio de la BD/stack y préstamos/sanciones/deduplicación pendientes</td>
 </tr>
 <tr>
 <td>ORA10</td>
 <td>Desde el host, probar puertos de backend/BD y ruta privada sin firma</td>
 <td>Sin publicación de puertos internos; llamada privada sin identidad 403 desde red autorizada</td>
-<td>PENDIENTE</td>
+<td>PARCIAL: solo gateway publicado según Docker inspect; pruebas negativas de red pendientes</td>
 </tr>
 <tr>
 <td>ORA11</td>
@@ -115,9 +128,16 @@ python3 scripts/deploy.py ps --profile oracle
 </tr>
 </tbody>
 </table>
+<h3>Actualización — escritura API en Oracle aislado, 2026-12-02</h3>
+<p>Se ejecutó <code>RUN-E3-ORACLE-WRITE-20261202C</code> como prueba acotada en un proyecto Compose y volumen descartables, separados del despliegue de uso compartido. El login de una cuenta LIBRARIAN sintética respondió HTTP 200; el <code>POST /api/documents</code> creó un documento de prueba sin copias (201); el GET de catálogo confirmó el mismo ID (200). Tras reiniciar únicamente el servicio Inventory, otro GET devolvió el documento activo (200). Se archivó por API (200) y el GET final respondió 404 <code>NOT_FOUND</code>. Resultado: 6/6 checks; el documento se archivó antes de eliminar la instancia.</p>
+<p>Durante readiness se observaron dos respuestas GET 502 transitorias mientras Inventory reiniciaba; una vez disponible, la lectura se recuperó. La imagen Gateway y el JAR están identificados en <a href="../../Biblioteca%20en%20React/evaluacion-3/evidencias/oracle-write/RUN-E3-ORACLE-WRITE-20261202C.json">el JSON saneado de ejecución</a>, pero no se afirma que correspondan a HEAD. No hubo interfaz React, préstamo, sanción, reservas ni pruebas de TCPS negativas; este smoke no completa ORA05/ORA09 ni ORA03–ORA12.</p>
+<p>El perfil versionado no registró FREEPDB1 con su TLS listener en esta ejecución. Se usaron copias temporales normalizadas a LF y una copia aislada del <code>tls.sh</code> del despliegue vigente que añade el registro IPC/<code>LOCAL_LISTENER</code>; no se cambió el repositorio para ese workaround. La causa y acción reproducible están en la incidencia E3 I-E3-08. Se retiraron cinco contenedores, tres redes, el volumen <code>bec-e3-oracle-write-20261202c_oracle-data</code> y el runtime. El Oracle compartido y su volumen original permanecieron en servicio y no recibieron escrituras ni reinicio; sus comprobaciones posteriores fueron solo GET.</p>
 <h3>Inspección SQL de solo lectura</h3>
-<p>Abrir una consola local dentro del contenedor; no escribir contraseñas en un historial de comandos:</p>
-<pre><code class="language-bash">docker compose -f compose.yaml -f compose.oracle.yaml exec oracle sqlplus / as sysdba
+<p>Desde la raíz del backend, abrir una consola local dentro del contenedor; no escribir contraseñas en un historial de comandos. Estas variables deben coincidir con el runtime creado por <code>deploy.py</code>:</p>
+<pre><code class="language-bash">export BEC_RUNTIME=&quot;$PWD/.runtime-docker-oracle&quot;
+export BEC_UID=&quot;$(id -u)&quot;
+export BEC_GID=&quot;$(id -g)&quot;
+docker compose -f compose.yaml -f compose.oracle.yaml exec oracle sqlplus / as sysdba
 </code></pre>
 <p>En SQL*Plus:</p>
 <pre><code class="language-sql">ALTER SESSION SET CONTAINER = FREEPDB1;
@@ -136,11 +156,20 @@ SELECT owner, table_name
 </code></pre>
 <p>Solo el operador de aceptación usa SYS para inspección. La aplicación nunca lo usa. Registrar versiones de <code>BEC_SCHEMA_VERSION</code> conectándose como cada propietario. <code>SHOW ERRORS</code> en el bootstrap es informativo: verificar <strong>explícitamente</strong> que no queden objetos INVALID antes de aceptar el despliegue.</p>
 <h3>Sembrado y pruebas web</h3>
-<p>Con los servicios sanos:</p>
-<pre><code class="language-bash">python3 scripts/seed.py --runtime .runtime-docker-oracle --titles 100
-python3 scripts/browser_test.py --runtime .runtime-docker-oracle --output evidencias-oracle
+<p>Con los servicios sanos, sembrar <strong>solo si ese runtime no tiene seed-state.json</strong>:</p>
+<pre><code class="language-bash">python3 scripts/seed.py --runtime .runtime-docker-oracle --titles 12
+python3 scripts/verify_oracle.py
 </code></pre>
-<p>Los comandos anteriores son un plan, <strong>no resultados adjuntos</strong>. <code>seed.py</code> funciona por la API pública y no modifica la BD directamente. <code>load.py</code> suma <code>/proc</code> de los diez PID del lanzador local: para Docker debe adaptarse el monitor a <code>docker stats</code>/cgroups; no usar cifras de procesos locales como si fueran contenedores Oracle.</p>
+<p>El segundo comando contrasta el JAR desplegado, SQL de solo lectura, catálogo,
+estado Docker y la evidencia React Oracle ya generada. No ejecuta por sí solo
+todo el E2E: para repetirlo, seguir el README de React, copiar <code>/app/bec.jar</code>
+desde el contenedor y pasarlo a <code>test_ui.py --backend-artifact</code>.
+No confundirlo con <code>target/bec.jar</code>, que puede tener otro hash.</p>
+<p>El sembrado de 12 títulos/24 ejemplares/dos lectores y los 25 checks React ya
+se ejecutaron. Las pruebas ORA restantes siguen siendo un plan. <code>seed.py</code>
+funciona por la API pública. <code>load.py</code> suma <code>/proc</code> de los diez PID locales:
+para Docker debe adaptarse el monitor a <code>docker stats</code>/cgroups; no usar cifras
+de procesos locales como si fueran contenedores Oracle.</p>
 <h3>Fronteras de tiempo en sandbox</h3>
 <p>Los procedimientos reciben un instante ISO-8601 y <strong>no hacen COMMIT</strong>; el worker Java los invoca automáticamente cada segundo dentro de una transacción con el cerrojo <code>BEC_LOCK</code>. No requieren permisos <code>DBMS_SCHEDULER</code>. Para ORA07/08 preparar datos <strong>solo en una BD descartable</strong>, detener los workers de inventory/orders y ejecutar como el dueño correspondiente:</p>
 <pre><code class="language-sql">SELECT id FROM bec_lock WHERE id=1 FOR UPDATE;
