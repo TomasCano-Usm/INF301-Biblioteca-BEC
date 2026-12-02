@@ -221,6 +221,18 @@ def main():
             dismiss_notice(page, "Ficha registrada")
             passed("P05 inscripción administrativa con autorización y alta reales")
 
+            page.get_by_role("button", name="Correo de prueba", exact=True).click()
+            expect(page.get_by_role("heading", name="Bandeja de mensajes", exact=True)).to_be_visible()
+            initial_mail_cards = page.locator("article.mail-card").filter(has_text=created_reader_email)
+            for _ in range(50):
+                if initial_mail_cards.count() >= 1:
+                    break
+                page.get_by_role("button", name="Actualizar", exact=True).click()
+                page.wait_for_timeout(400)
+            assert initial_mail_cards.count() >= 1, "El mensaje inicial no llegó antes de solicitar el reenvío."
+
+            page.get_by_role("button", name="Lectores", exact=True).click()
+            expect(page.get_by_role("heading", name="Inscribir lector", exact=True)).to_be_visible()
             page.get_by_label("Buscar por nombre o RUN", exact=True).fill(created_reader_name)
             page.get_by_role("button", name="Buscar", exact=True).click()
             row = page.locator("tr").filter(has_text=created_reader_name)
@@ -246,6 +258,13 @@ def main():
             assert mail_cards.count() >= 2, "El reenvío todavía no aparece en el buzón de prueba."
             mail_card = mail_cards.last
             expect(mail_card).to_be_visible()
+            page.locator("pre.mail-content").evaluate_all(
+                """nodes => nodes.forEach(node => {
+                    node.textContent = node.textContent.replace(
+                        /([?&]activation=)[A-Za-z0-9_-]{43}/g, "$1[REDACTADO]"
+                    );
+                })"""
+            )
             capture(page, "P10-bandeja-test.png")
             activated = False
             for index in reversed(range(mail_cards.count())):
