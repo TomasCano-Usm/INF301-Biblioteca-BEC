@@ -1,17 +1,17 @@
 {
-  "recorded_at_utc": "2026-11-19T03:45:33.999097+00:00",
-  "artifact_sha256": "a3a5ad695a0c594a3ca3ba52d82ac52a2d2813cb788a89ebb323069e465dbd6e",
+  "recorded_at_utc": "2026-12-02T14:53:39.486280+00:00",
+  "artifact_sha256": "7f4249d629ba814e10378a024f354a5cd807f9dad338b49c16f0123b1a54f49f",
   "profile": "H2 FILE; siete repositorios; diez listeners HTTPS en JVM de pruebas",
   "java": "21",
-  "total": 23,
-  "passed": 23,
+  "total": 26,
+  "passed": 26,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "oracle_executed": false,
   "source_reports_mtime_utc": {
-    "TEST-cl.bec.PoliciesTest.xml": "2026-11-19T03:32:46.308621+00:00",
-    "TEST-cl.bec.SystemTest.xml": "2026-11-19T03:33:28.725833+00:00"
+    "TEST-cl.bec.PoliciesTest.xml": "2026-12-02T14:52:33.582474+00:00",
+    "TEST-cl.bec.SystemTest.xml": "2026-12-02T14:53:15.984670+00:00"
   },
   "suites": [
     {
@@ -20,34 +20,34 @@
       "failures": "0",
       "errors": "0",
       "skipped": "0",
-      "time": "1.714"
+      "time": "1.654"
     },
     {
       "name": "cl.bec.SystemTest",
-      "tests": "18",
+      "tests": "21",
       "failures": "0",
       "errors": "0",
       "skipped": "0",
-      "time": "42.327"
+      "time": "42.348"
     }
   ],
   "tests": [
     {
       "name": "T_UNIT_03_sancionFronteraYTope",
       "classname": "cl.bec.PoliciesTest",
-      "time": "0.076",
+      "time": "0.065",
       "result": "PASS"
     },
     {
       "name": "T_UNIT_02_salaMismoDiaYPlazosDistintos",
       "classname": "cl.bec.PoliciesTest",
-      "time": "0.678",
+      "time": "0.621",
       "result": "PASS"
     },
     {
       "name": "T_UNIT_01_bufferExacto",
       "classname": "cl.bec.PoliciesTest",
-      "time": "0.003",
+      "time": "0.002",
       "result": "PASS"
     },
     {
@@ -65,109 +65,127 @@
     {
       "name": "T01_catalogoAnonimoYAllowlist",
       "classname": "cl.bec.SystemTest",
-      "time": "0.295",
+      "time": "0.324",
       "result": "PASS"
     },
     {
       "name": "T02_sesionRolYBackendDirecto",
       "classname": "cl.bec.SystemTest",
-      "time": "0.259",
+      "time": "0.26",
       "result": "PASS"
     },
     {
       "name": "T03_activacionUnicaLogoutYValidacion",
       "classname": "cl.bec.SystemTest",
-      "time": "1.737",
+      "time": "1.754",
       "result": "PASS"
     },
     {
       "name": "T04_CRUDColeccionSinBorradoHistorico",
       "classname": "cl.bec.SystemTest",
-      "time": "0.854",
+      "time": "0.838",
       "result": "PASS"
     },
     {
       "name": "T05_carreraAtomicaIdempotenciaYTitularidad",
       "classname": "cl.bec.SystemTest",
-      "time": "0.792",
+      "time": "0.732",
       "result": "PASS"
     },
     {
       "name": "T06_reservaFechaConflictoYCancelacion",
       "classname": "cl.bec.SystemTest",
-      "time": "0.869",
+      "time": "0.818",
       "result": "PASS"
     },
     {
       "name": "T07_entregaIdentidadComprobanteYSalida",
       "classname": "cl.bec.SystemTest",
-      "time": "1.582",
+      "time": "1.489",
       "result": "PASS"
     },
     {
       "name": "T08_GraphQLAgregadoCamposLimitesYPropiedad",
       "classname": "cl.bec.SystemTest",
-      "time": "2.904",
+      "time": "2.222",
       "result": "PASS"
     },
     {
       "name": "T09_pagoManipuladoYFirmaAntireplay",
       "classname": "cl.bec.SystemTest",
-      "time": "0.431",
+      "time": "0.41",
       "result": "PASS"
     },
     {
       "name": "T10_salaNoSaleYVenceMismoDia",
       "classname": "cl.bec.SystemTest",
-      "time": "2.038",
+      "time": "1.625",
       "result": "PASS"
     },
     {
       "name": "T11_devolucionSancionYBufferExacto",
       "classname": "cl.bec.SystemTest",
-      "time": "1.979",
+      "time": "1.6",
       "result": "PASS"
     },
     {
       "name": "T12_recordatorioDiarioSancionExpira",
       "classname": "cl.bec.SystemTest",
-      "time": "3.12",
+      "time": "2.617",
       "result": "PASS"
     },
     {
       "name": "T13_sagaEntregaRecuperaCaidaPagos",
       "classname": "cl.bec.SystemTest",
-      "time": "1.19",
+      "time": "1.149",
       "result": "PASS"
     },
     {
       "name": "T14_fallaInventarioSolicitudYDevolucionRecuperables",
       "classname": "cl.bec.SystemTest",
-      "time": "1.419",
+      "time": "1.377",
       "result": "PASS"
     },
     {
       "name": "T15_caidaSecretosCierraYAlcanceDenegado",
       "classname": "cl.bec.SystemTest",
-      "time": "0.21",
+      "time": "0.171",
       "result": "PASS"
     },
     {
       "name": "T16_correoReintentoYPersistenciaTrasReinicio",
       "classname": "cl.bec.SystemTest",
-      "time": "1.605",
+      "time": "1.51",
       "result": "PASS"
     },
     {
       "name": "T17_vencimientoSesionYRetencion",
       "classname": "cl.bec.SystemTest",
-      "time": "1.309",
+      "time": "1.029",
       "result": "PASS"
     },
     {
       "name": "T18_activacionVencidaReenvioYCorreoUnico",
       "classname": "cl.bec.SystemTest",
-      "time": "5.706",
+      "time": "4.841",
+      "result": "PASS"
+    },
+    {
+      "name": "T19_multimediaDigitalDescripcionYAltaAtomica",
+      "classname": "cl.bec.SystemTest",
+      "time": "1.467",
+      "result": "PASS"
+    },
+    {
+      "name": "T20_filtrosCombinadosAntesDePaginar",
+      "classname": "cl.bec.SystemTest",
+      "time": "0.673",
+      "result": "PASS"
+    },
+    {
+      "name": "T21_stockNoRetiraPrestadosYRollbackDeEdicion",
+      "classname": "cl.bec.SystemTest",
+      "time": "1.758",
       "result": "PASS"
     }
   ]
