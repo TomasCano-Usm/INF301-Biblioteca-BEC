@@ -1,0 +1,27 @@
+{
+  "run_id": "RUN-E3-H2-02",
+  "recorded_at_utc": "2026-11-30T21:18:20.766537+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "working_tree": "dirty and not frozen",
+    "backend_jar_sha256": "2d93d1ac480be730c31a61fcf558c6aee2f27d5496d17bb382f4192c7a095c07"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "viewport": "1440x900",
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [],
+  "http": [],
+  "result": "FAILED",
+  "failure": {
+    "type": "AssertionError",
+    "message": "Login administrativo devolvió HTTP 404."
+  },
+  "service_log_summary": {},
+  "cleanup": "Vite y servicios detenidos; runtime y H2 sintéticos eliminados; Oracle no utilizado."
+}

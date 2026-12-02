@@ -1,0 +1,118 @@
+{
+  "run_id": "RUN-E3-P02P03-15",
+  "recorded_at_utc": "2026-12-01T15:16:25.546029+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "d64dc3a568cf65a141b631e3fc73161bdbed70645ca2ed0f01fce1b94aa724c9",
+    "backend_jar_sha256": "6de09dda02ee5c132845d433aa83eea08f7a179878cdda84e3815493243e3811"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21 (UID/GID actual); Temurin 21.0.7, Maven 3.9.9 y keytool",
+    "java_container_image": "maven:3.9.9-eclipse-temurin-21",
+    "service_network": "dedicated per-run Docker bridge, removed afterward",
+    "run_id": "RUN-E3-P02P03-15",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "Preflight H2 has all 12 seeded catalog titles",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "total": 12,
+        "returned": 12
+      }
+    },
+    {
+      "name": "Preflight React displays the first catalog page from its API response",
+      "passed": true,
+      "detail": {
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "b822e96d-5311-420f-b057-794dc607a730"
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "Preflight H2 catalog API",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "5486ff62-ce5c-42bc-a0cb-2e119550aea7",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    }
+  ],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [
+    "evidencias/p02-p03/RUN-E3-P02P03-15/RUN-E3-P02P03-15-catalog-1440x900.png"
+  ],
+  "fixtures": {
+    "reader_a_id": "r-61caedf2-3de6-4dc8-80ad-cd1767d65bfb",
+    "reader_b_id": "r-91aad9df-721d-4c73-8b6b-3288e27138f4",
+    "document_title": "Cuentos de la biblioteca",
+    "copy_id": "BEC-0001-1",
+    "negative_test_copy_id": "BEC-0001-2"
+  },
+  "javascript_errors": [],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "preflight_react_catalog_and_P02_GUI_request",
+    "type": "AssertionError",
+    "frames": [
+      {
+        "file": "test_protocol_p02_p03.py",
+        "line": 816,
+        "function": "main"
+      },
+      {
+        "file": "_generated.py",
+        "line": 19552,
+        "function": "to_have_count"
+      },
+      {
+        "file": "_sync_base.py",
+        "line": 115,
+        "function": "_sync"
+      },
+      {
+        "file": "_assertions.py",
+        "line": 380,
+        "function": "to_have_count"
+      },
+      {
+        "file": "_assertions.py",
+        "line": 83,
+        "function": "_expect_impl"
+      }
+    ]
+  },
+  "service_log_summary": {},
+  "docker_cleanup": {
+    "labeled_containers_found": 10,
+    "network_removed": true,
+    "network_error": null
+  },
+  "cleanup": "Vite and temporary services stopped; labeled containers and the private H2 bridge network removed; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

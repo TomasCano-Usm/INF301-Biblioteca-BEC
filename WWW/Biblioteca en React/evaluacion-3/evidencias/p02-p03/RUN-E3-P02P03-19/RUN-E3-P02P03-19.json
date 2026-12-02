@@ -1,0 +1,1123 @@
+{
+  "run_id": "RUN-E3-P02P03-19",
+  "recorded_at_utc": "2026-12-01T16:32:39.323700+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "30f4695f97f618f5eb41aa22047e668618780b2c16f77eb7a7b6d302126a1965",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "a657ecdb10a5e43d996a022c1f7919520eb291b0a443ab675e0a077d5364355d",
+    "backend_jar_sha256": "6d5ae95dee4fdaa8f6ebd643ecdd3d527fb17f7196d764263dcff72f417c17f0"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21; Temurin 21.0.7; Maven 3.9.9",
+    "java_container_image": "maven:3.9.9-eclipse-temurin-21",
+    "service_network": "dedicated per-run Docker bridge, removed afterward",
+    "run_id": "RUN-E3-P02P03-19",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "Preflight H2 has all 12 seeded catalog titles",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "total": 12,
+        "returned": 12
+      }
+    },
+    {
+      "name": "Preflight React displays the first catalog page from its API response",
+      "passed": true,
+      "detail": {
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "5a5708a4-f924-4bf5-a8c0-d09f8eda3835"
+      }
+    },
+    {
+      "name": "Preflight selected a visible title with two available copies",
+      "passed": true,
+      "detail": {
+        "title_visible": true,
+        "available_copy_count": 2
+      }
+    },
+    {
+      "name": "P01-R Inventory outage is surfaced without stale catalog",
+      "passed": true,
+      "detail": {
+        "http_status": 502,
+        "error_code": "DEPENDENCY_UNAVAILABLE",
+        "stale_catalog_visible": false,
+        "correlation_id": "8d2aa023-77b2-45a7-b0f5-ba4425aa9f4d"
+      }
+    },
+    {
+      "name": "P01-R outage message remains usable on mobile without stale results",
+      "passed": true,
+      "detail": {
+        "no_horizontal_overflow": true
+      }
+    },
+    {
+      "name": "P01-R Inventory recovery restores the current catalog after retry",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "a31d6299-1836-4bb7-a9cf-8ec17c47d11f"
+      }
+    },
+    {
+      "name": "P01-R recovered mobile catalog has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "passed": true,
+      "detail": {
+        "mode": "HOME",
+        "state": "PENDING",
+        "correlation_id": "dd9c246b-f787-4b71-99cc-1ab25aafd9b5"
+      }
+    },
+    {
+      "name": "P02-A React sent selected HOME copy and generated idempotency key",
+      "passed": true,
+      "detail": {
+        "selected_copy": "BEC-0009-1",
+        "selected_mode": "HOME",
+        "body_copy_matches": true,
+        "idempotency_key_present": true,
+        "request_id_present": true
+      }
+    },
+    {
+      "name": "P02-A Mi cuenta displays the GUI-created request",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1
+      }
+    },
+    {
+      "name": "Preflight React emitted no uncaught JavaScript errors",
+      "passed": true,
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "name": "P02-R missing session rejected",
+      "passed": true
+    },
+    {
+      "name": "P02-A React request has owner and pending state",
+      "passed": true,
+      "detail": {
+        "state": "PENDING",
+        "owner_matches_session": true
+      }
+    },
+    {
+      "name": "P02-L same-key replay accepted",
+      "passed": true
+    },
+    {
+      "name": "P02-L replay returns original request ID",
+      "passed": true,
+      "detail": {
+        "same_id": true
+      }
+    },
+    {
+      "name": "P02-L changed payload with same key conflicts",
+      "passed": true
+    },
+    {
+      "name": "P02-A request persisted in owner query",
+      "passed": true
+    },
+    {
+      "name": "P02-A exactly one persisted request",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1,
+        "total_rows": 1
+      }
+    },
+    {
+      "name": "P02-A catalog state readable",
+      "passed": true
+    },
+    {
+      "name": "P02-A Inventory holds requested copy",
+      "passed": true,
+      "detail": {
+        "copy_state": "HELD"
+      }
+    },
+    {
+      "name": "P02-R librarian cannot create a reader request",
+      "passed": true
+    },
+    {
+      "name": "P02-R owner request list remains readable after role rejection",
+      "passed": true
+    },
+    {
+      "name": "P02-R wrong role caused no additional request",
+      "passed": true,
+      "detail": {
+        "request_count": 1
+      }
+    },
+    {
+      "name": "P02-R catalog unchanged after wrong-role rejection",
+      "passed": true
+    },
+    {
+      "name": "P02-R wrong role caused no Inventory mutation",
+      "passed": true,
+      "detail": {
+        "copy_state": "AVAILABLE"
+      }
+    },
+    {
+      "name": "P02-R reader session revoked",
+      "passed": true
+    },
+    {
+      "name": "P02-R revoked session rejected",
+      "passed": true
+    },
+    {
+      "name": "P02-A new session can read request",
+      "passed": true
+    },
+    {
+      "name": "P02-A request survives a new authenticated session",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1,
+        "state": "PENDING"
+      }
+    },
+    {
+      "name": "P03 fixture HOME loan issued",
+      "passed": true
+    },
+    {
+      "name": "P03 fixture loan is active with a document",
+      "passed": true,
+      "detail": {
+        "state": "ACTIVE",
+        "has_items": true
+      }
+    },
+    {
+      "name": "P02-A React account shows the persisted request",
+      "passed": true,
+      "detail": {
+        "request_visible": true
+      }
+    },
+    {
+      "name": "P03-A React received the active loan through GraphQL",
+      "passed": true,
+      "detail": {
+        "matching_graphql_responses": 1
+      }
+    },
+    {
+      "name": "P03-A React GraphQL resolves Clients, Orders, Inventory and Payments fields",
+      "passed": true,
+      "detail": {
+        "reader_matches": true,
+        "document_id_matches": true,
+        "assessment": {
+          "amount": 0,
+          "currency": "CLP",
+          "state": "EXEMPT"
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "P03-A browser GraphQL response exposes a correlation ID",
+      "passed": true
+    },
+    {
+      "name": "P03-A correlation traverses Gateway and four internal subsystems",
+      "passed": true,
+      "detail": {
+        "observed_services": [
+          "auth",
+          "clients",
+          "gateway",
+          "graphql",
+          "inventory",
+          "orders",
+          "payments"
+        ],
+        "expected_services": [
+          "clients",
+          "gateway",
+          "graphql",
+          "inventory",
+          "orders",
+          "payments"
+        ]
+      }
+    },
+    {
+      "name": "P03-A React account viewport 1440x900 has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P03-A React account viewport 390x844 has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P03-R GraphQL rejects missing session",
+      "passed": true
+    },
+    {
+      "name": "P03-L first=20 accepted",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [],
+        "problem": null
+      }
+    },
+    {
+      "name": "P03-L first=21 rejected with PAGINATION",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [
+          {
+            "code": "PAGINATION",
+            "path": [
+              "account"
+            ]
+          }
+        ],
+        "problem": null
+      }
+    },
+    {
+      "name": "P03-L query complexity above 100 rejected before returning data",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "error_count": 1,
+        "data_unavailable": true
+      }
+    },
+    {
+      "name": "P03-R cross-owner GraphQL denies without revealing reader B",
+      "passed": true,
+      "detail": {
+        "errors": [
+          {
+            "code": "RESOURCE_FORBIDDEN",
+            "path": [
+              "account"
+            ]
+          }
+        ],
+        "reader_b_data_absent": true
+      }
+    },
+    {
+      "name": "P03-L GraphQL returns other account fields with a Payments partial error",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "error_codes": [
+          "DEPENDENCY_UNAVAILABLE"
+        ],
+        "other_fields_available": true
+      }
+    },
+    {
+      "name": "P03-L React presents partial account data when Payments batch fails",
+      "passed": true,
+      "detail": {
+        "partial_warning_visible": true,
+        "account_loan_visible": true,
+        "payment_policy_failed": true
+      }
+    },
+    {
+      "name": "P03-L React marks only the failed policy as unavailable and offers retry",
+      "passed": true
+    },
+    {
+      "name": "P03-L GraphQL recovers after Payments is restored",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [],
+        "payments_in_trace": true
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "Preflight H2 catalog API",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "dc127f71-b430-452d-a7e2-940039c3787e",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "dd9c246b-f787-4b71-99cc-1ab25aafd9b5",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R missing session rejected",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 401,
+      "error_code": "SESSION_REQUIRED",
+      "correlation_id": "f44625ad-4100-44c5-9860-4ddd059568d3",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "P02-L same-key replay accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "3604a84f-fc41-417f-a49c-dd58ef9114d3",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-L changed payload with same key conflicts",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 409,
+      "error_code": "IDEMPOTENCY_CONFLICT",
+      "correlation_id": "65ca19b4-b737-4995-8244-b0db65ed8523",
+      "expected_status": 409,
+      "expected_error_code": "IDEMPOTENCY_CONFLICT",
+      "passed": true
+    },
+    {
+      "name": "P02-A request persisted in owner query",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "0a0a16e0-0d44-4661-9155-705f413b855c",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A catalog state readable",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "16a7f5c1-1c8e-4d74-ab43-e93ff09e9df2",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R librarian cannot create a reader request",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 403,
+      "error_code": "FORBIDDEN",
+      "correlation_id": "a6ad90e6-d261-47a9-9983-396603888578",
+      "expected_status": 403,
+      "expected_error_code": "FORBIDDEN",
+      "passed": true,
+      "login_correlation_id": "b6c6dea9-a321-4d3e-b919-b297f4c3e88a"
+    },
+    {
+      "name": "P02-R owner request list remains readable after role rejection",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "054d0511-7448-4963-8522-356584b708b6",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R catalog unchanged after wrong-role rejection",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "850cb51f-b6de-4765-8662-49b4ea9c18f0",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R reader session revoked",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "e80efea2-54bf-4e53-a627-6802c41e74b1",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R revoked session rejected",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 401,
+      "error_code": "SESSION_EXPIRED",
+      "correlation_id": "8dca7605-08a8-4442-8df4-1004c3d2f811",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_EXPIRED",
+      "passed": true
+    },
+    {
+      "name": "P02-A new session can read request",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "b2837bfd-89f9-4886-a994-366b9460e0cb",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P03 fixture HOME loan issued",
+      "method": "POST",
+      "path": "/api/requests/{id}/issue",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "2f56143d-b6d0-4c90-8c3d-5b65b8151659",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P03-R GraphQL rejects missing session",
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 401,
+      "error_code": "SESSION_REQUIRED",
+      "correlation_id": "97c3f1e3-b242-4646-9934-d473587d2770",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_REQUIRED",
+      "passed": true
+    }
+  ],
+  "graphql": [
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "ff83a02b-633f-4563-a7a5-f2a638156d63",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0009-1",
+                "title": "Memorias de Estación Central · tomo 2",
+                "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312"
+              }
+            ],
+            "assessment": {
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-L first=20",
+      "http_status": 200,
+      "correlation_id": "51ba7ba5-f6c1-4e9b-ad67-72389af81e40",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": []
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-L first=21",
+      "http_status": 200,
+      "correlation_id": "eba54962-4e92-4b0c-9ed7-045113f52cb8",
+      "account": null,
+      "errors": [
+        {
+          "code": "PAGINATION",
+          "path": [
+            "account"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-L complexity above 100",
+      "http_status": 200,
+      "correlation_id": "60b5e1a2-98bf-4c17-ad43-5ec30b0bbef3",
+      "errors": [
+        {
+          "code": "",
+          "path": []
+        }
+      ],
+      "error_count": 1,
+      "data_unavailable": true
+    },
+    {
+      "name": "P03-R reader A queries reader B",
+      "http_status": 200,
+      "correlation_id": "e7e16a05-640b-4120-baa5-2fd2c0c80e60",
+      "account": null,
+      "errors": [
+        {
+          "code": "RESOURCE_FORBIDDEN",
+          "path": [
+            "account"
+          ]
+        }
+      ],
+      "problem": null,
+      "reader_b_data_absent": true
+    },
+    {
+      "name": "P03-L Payments unavailable",
+      "http_status": 200,
+      "correlation_id": "de14d3ea-04d5-46c9-adcd-76fab34e9bc0",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0009-1",
+                "title": "Memorias de Estación Central · tomo 2",
+                "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312"
+              }
+            ],
+            "assessment": null
+          }
+        ]
+      },
+      "errors": [
+        {
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "path": [
+            "account",
+            "loans",
+            0,
+            "assessment"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "9bf0bb28-b69e-489c-93d3-8cf9d0edc74c",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0009-1",
+                "title": "Memorias de Estación Central · tomo 2",
+                "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312"
+              }
+            ],
+            "assessment": null
+          }
+        ]
+      },
+      "errors": [
+        {
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "path": [
+            "account",
+            "loans",
+            0,
+            "assessment"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-L Payments restored",
+      "http_status": 200,
+      "correlation_id": "abb3c304-3407-44b3-9f30-acb1d2371f64",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0009-1",
+                "title": "Memorias de Estación Central · tomo 2",
+                "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312"
+              }
+            ],
+            "assessment": {
+              "loanId": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "4f6c2b33-971f-4515-a541-87ed3d938560",
+      "account": {
+        "reader_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0009-1",
+                "title": "Memorias de Estación Central · tomo 2",
+                "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312"
+              }
+            ],
+            "assessment": {
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    }
+  ],
+  "traces": [
+    {
+      "correlation_id": "8d2aa023-77b2-45a7-b0f5-ba4425aa9f4d",
+      "services": [
+        "gateway"
+      ],
+      "events": [
+        {
+          "service": "gateway",
+          "method": "GET",
+          "status": 502,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "a31d6299-1836-4bb7-a9cf-8ec17c47d11f",
+      "services": [
+        "gateway",
+        "inventory"
+      ],
+      "events": [
+        {
+          "service": "gateway",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "ff83a02b-633f-4563-a7a5-f2a638156d63",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "inventory",
+        "orders",
+        "payments"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "payments",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "51ba7ba5-f6c1-4e9b-ad67-72389af81e40",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "orders"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "eba54962-4e92-4b0c-9ed7-045113f52cb8",
+      "services": [
+        "auth",
+        "gateway",
+        "graphql"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "de14d3ea-04d5-46c9-adcd-76fab34e9bc0",
+      "services": [
+        "auth",
+        "clients",
+        "graphql",
+        "inventory",
+        "orders"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "abb3c304-3407-44b3-9f30-acb1d2371f64",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "inventory",
+        "orders",
+        "payments"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "payments",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-catalog-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-inventory-outage-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-inventory-outage-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-inventory-recovery-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-request-account.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-account-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-account-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-19/RUN-E3-P02P03-19-payments-outage.png"
+  ],
+  "fixtures": {
+    "reader_a_id": "r-daf619e0-773c-4848-b6ba-8aea682e459b",
+    "reader_b_id": "r-f5e0b8fd-36fb-48b6-b331-0341e5117fd8",
+    "document_title": "Memorias de Estación Central · tomo 2",
+    "document_id": "d-0edbe0af-768a-434c-8ef1-139a0bae4312",
+    "available_copy_ids": [
+      "BEC-0009-1",
+      "BEC-0009-2"
+    ],
+    "copy_id": "BEC-0009-1",
+    "negative_test_copy_id": "BEC-0009-2",
+    "request_id": "q-942dd273-5ed4-4bac-8b51-7db5da739d88",
+    "loan_id": "l-942dd273-5ed4-4bac-8b51-7db5da739d88"
+  },
+  "javascript_errors": [],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "P03_payments_failure_and_recovery",
+    "type": "AssertionError",
+    "frames": [
+      {
+        "file": "test_protocol_p02_p03.py",
+        "line": 1717,
+        "function": "main"
+      },
+      {
+        "file": "_generated.py",
+        "line": 19214,
+        "function": "to_contain_text"
+      },
+      {
+        "file": "_sync_base.py",
+        "line": 115,
+        "function": "_sync"
+      },
+      {
+        "file": "_assertions.py",
+        "line": 227,
+        "function": "to_contain_text"
+      },
+      {
+        "file": "_assertions.py",
+        "line": 83,
+        "function": "_expect_impl"
+      }
+    ]
+  },
+  "service_log_summary": {},
+  "docker_cleanup": {
+    "labeled_containers_found": 12,
+    "network_removed": true,
+    "network_error": null
+  },
+  "cleanup": "Vite and temporary services stopped; labeled containers and the private H2 bridge network removed; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

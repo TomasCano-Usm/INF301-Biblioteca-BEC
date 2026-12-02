@@ -1,0 +1,59 @@
+{
+  "run_id": "RUN-E3-P02P03-06",
+  "recorded_at_utc": "2026-12-01T14:15:46.512490+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "f4ed51896e6d3768ce23ea067e64ff88017e8766147acaaf222c677acb8f8866",
+    "backend_jar_sha256": "2a13ba5e826841d213b22a68381bc5ad7e124155a7f2463ff0326e2a99836fb6"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21 (UID/GID actual); Temurin 21.0.7 incl keytool",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [],
+  "http": [],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [],
+  "harness_diagnostics": [
+    {
+      "stage": "start_h2_services",
+      "service": "secrets",
+      "log_bytes": 64,
+      "exception_types": []
+    }
+  ],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "start_h2_services",
+    "type": "RuntimeError",
+    "frames": [
+      {
+        "file": "test_protocol_p02_p03.py",
+        "line": 429,
+        "function": "main"
+      },
+      {
+        "file": "test_frontend_local.py",
+        "line": 89,
+        "function": "start_services"
+      }
+    ]
+  },
+  "cleanup": "Vite and temporary services stopped; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

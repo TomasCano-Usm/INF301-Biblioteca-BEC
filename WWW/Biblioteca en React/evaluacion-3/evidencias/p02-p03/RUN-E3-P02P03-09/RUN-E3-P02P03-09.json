@@ -1,0 +1,46 @@
+{
+  "run_id": "RUN-E3-P02P03-09",
+  "recorded_at_local": "2026-12-01T11:34:30-03:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen",
+    "backend_source": "git archive HEAD",
+    "test_source_sha256": "not captured before the orphaned run was cleaned"
+  },
+  "environment": {
+    "profile": "temporary H2 in a private Docker bridge",
+    "oracle": "not used by this run",
+    "shared_oracle_observation": {
+      "gateway_health_status": 200,
+      "catalog_status": 502,
+      "catalog_error_code": "DEPENDENCY_UNAVAILABLE",
+      "oracle_container_state": "Exited (255)",
+      "oracle_oom_killed": false
+    }
+  },
+  "preflight": {
+    "h2_services_found": 10,
+    "h2_gateway_health_status": 200,
+    "h2_catalog_status": 200,
+    "h2_catalog_total": 0,
+    "h2_catalog_returned": 0,
+    "seed_state_present": false,
+    "vite_process_or_log_present": false
+  },
+  "checks": [],
+  "result": "INTERRUPTED",
+  "failure": {
+    "stage": "seed_and_react_preflight",
+    "classification": "infrastructure/run interrupted before functional checks",
+    "product_failure_inferred": false
+  },
+  "cleanup": {
+    "h2_containers_removed": 10,
+    "private_network_removed": "bec-e3-5461f71e8741",
+    "temporary_runtime_removed": "/tmp/opencode/bec-e3-work/bec-e3-p02-p03-unf35yyf"
+  },
+  "limits": [
+    "The empty H2 catalog and absent seed-state file mean P02/P03 did not execute.",
+    "The shared Oracle exit status is observed only; its cause was not established."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "run_id": "RUN-E3-POLICIES-UNIT-20261202A",
+  "recorded_at_utc": "2026-12-02T03:16:35Z",
+  "repository": {
+    "head": "5e86d465bd696b6c4e4f4d03b11898cd553d971d",
+    "working_tree": "dirty; no entrega congelada",
+    "source_sha256": "1b3fc500bdddcfefbe3ca4622cd25757d15033606a54d72c79d290e2e94befc2",
+    "test_sha256": "5e24324f174cf6d6a37858f0f2c2540e52906335880db5de81441342f97f544d"
+  },
+  "command": "bash 'WWW/Biblioteca en React/evaluacion-3/scripts/mvn' -f 'WWW/entrega_caso16/pom.xml' -Dtest=PoliciesTest test",
+  "environment": {
+    "java": "Temurin 21.0.7",
+    "maven": "3.9.9",
+    "container_image": "maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651acae4b10211e",
+    "database": "none; unit tests only"
+  },
+  "suite": {
+    "name": "cl.bec.PoliciesTest",
+    "tests": 5,
+    "passed": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "result": "BUILD SUCCESS",
+    "junit_elapsed_seconds": 1.323
+  },
+  "cases": [
+    {
+      "id": "T_UNIT_01_bufferExacto",
+      "passed": true
+    },
+    {
+      "id": "T_UNIT_02_salaMismoDiaYPlazosDistintos",
+      "passed": true
+    },
+    {
+      "id": "T_UNIT_03_sancionFronteraYTope",
+      "passed": true,
+      "assertions": [
+        "Devolución exactamente al vencimiento: no extiende el bloqueo.",
+        "Un segundo de atraso: aplica un día de bloqueo.",
+        "Cien días de atraso: el bloqueo se limita a treinta días."
+      ]
+    },
+    {
+      "id": "T_UNIT_04_clavesYSobres",
+      "passed": true
+    },
+    {
+      "id": "T_UNIT_05_salaUltimoMinutoNoVenceAntesDeEntrega",
+      "passed": true
+    }
+  ],
+  "decision": {
+    "rule": "Un día de bloqueo por cada día o fracción de atraso, máximo treinta días.",
+    "status": "adoptada para esta entrega por decisión explícita del usuario; no provisional",
+    "scope": "T_UNIT_03 verifica la función temporal en aislamiento; no prueba el ciclo integrado/persistente de sanción ni su aceptación Oracle."
+  },
+  "safety": "No credentials, user data, database or Oracle shared instance were used."
+}

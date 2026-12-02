@@ -1,0 +1,164 @@
+{
+  "run_id": "RUN-E3-P01-06",
+  "test_id": "P01-A",
+  "recorded_at_utc": "2026-12-01T16:47:36.503978+00:00",
+  "version": "5e86d46; frontend source SHA256 30f4695f97f618f5eb41aa22047e668618780b2c16f77eb7a7b6d302126a1965; dirty working tree; Oracle GET-only",
+  "url_origin": "https://localhost:5173",
+  "browser": "Chromium headless / Playwright",
+  "emulated_viewports": [
+    {
+      "label": "desktop",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "RUN-E3-P01-06-catalog-1440x900.png"
+    },
+    {
+      "label": "mobile",
+      "width": 390,
+      "height": 844,
+      "screenshot": "RUN-E3-P01-06-catalog-390x844.png"
+    }
+  ],
+  "api_responses": [
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "x_correlation_id": "651483ff-a79e-4fc3-bc6c-4d9aebe1a068",
+      "returned_items": 10,
+      "total": 12
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "x_correlation_id": "69d23951-73ec-4b7d-a082-b04ee77f2232",
+      "returned_items": 12,
+      "total": 12
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 400,
+      "x_correlation_id": "cfd5bc97-64b8-46cb-96e2-d5c6cc1bf3b8"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "x_correlation_id": "eff3abd6-2a13-451c-930c-cf557bc29657",
+      "returned_items": 10,
+      "total": 12
+    }
+  ],
+  "javascript_errors": [],
+  "checks": [
+    {
+      "name": "desktop:documento HTTP 200",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "name": "desktop:catálogo real con al menos un resultado",
+      "passed": true,
+      "observed": {
+        "visible": 10,
+        "api_items": 10
+      }
+    },
+    {
+      "name": "desktop:títulos de interfaz presentes en respuesta de API",
+      "passed": true,
+      "observed": {
+        "visible_titles": [
+          "Jardines para nuestra comunidad",
+          "Memorias de Estación Central · tomo 2",
+          "Memorias de Estación Central",
+          "Introducción a las ciencias · tomo 2",
+          "Jardines para nuestra comunidad · tomo 2",
+          "Cuentos de la biblioteca",
+          "Voces del barrio · tomo 2",
+          "Cuentos de la biblioteca · tomo 2",
+          "Voces del barrio",
+          "Guía de oficios y tecnología · tomo 2"
+        ]
+      }
+    },
+    {
+      "name": "desktop:sin desbordamiento horizontal",
+      "passed": true,
+      "observed": {
+        "viewport_width": 1440,
+        "document_width": 1440
+      }
+    },
+    {
+      "name": "P01-L: size=20 aceptado y size=21 rechazado",
+      "passed": true,
+      "observed": {
+        "size20": {
+          "status": 200,
+          "returned_items": 12,
+          "total": 12,
+          "x_correlation_id": "69d23951-73ec-4b7d-a082-b04ee77f2232"
+        },
+        "size21": {
+          "status": 400,
+          "error_code": "PAGINATION",
+          "x_correlation_id": "cfd5bc97-64b8-46cb-96e2-d5c6cc1bf3b8"
+        }
+      }
+    },
+    {
+      "name": "mobile:documento HTTP 200",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "name": "mobile:catálogo real con al menos un resultado",
+      "passed": true,
+      "observed": {
+        "visible": 10,
+        "api_items": 10
+      }
+    },
+    {
+      "name": "mobile:títulos de interfaz presentes en respuesta de API",
+      "passed": true,
+      "observed": {
+        "visible_titles": [
+          "Jardines para nuestra comunidad",
+          "Memorias de Estación Central · tomo 2",
+          "Memorias de Estación Central",
+          "Introducción a las ciencias · tomo 2",
+          "Jardines para nuestra comunidad · tomo 2",
+          "Cuentos de la biblioteca",
+          "Voces del barrio · tomo 2",
+          "Cuentos de la biblioteca · tomo 2",
+          "Voces del barrio",
+          "Guía de oficios y tecnología · tomo 2"
+        ]
+      }
+    },
+    {
+      "name": "mobile:sin desbordamiento horizontal",
+      "passed": true,
+      "observed": {
+        "viewport_width": 390,
+        "document_width": 390
+      }
+    },
+    {
+      "name": "sin errores JavaScript",
+      "passed": true,
+      "observed": 0
+    },
+    {
+      "name": "GET /api/catalog exitoso desde React",
+      "passed": true,
+      "observed": null
+    }
+  ],
+  "passed": true,
+  "failures": []
+}

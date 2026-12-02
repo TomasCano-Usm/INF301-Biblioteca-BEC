@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ $# -ne 7 || "$4" != "-jar" ]]; then
+  echo "Expected JVM options followed by -jar <jar> <service> <runtime>" >&2
+  exit 2
+fi
+
+image="${BEC_E3_JAVA_IMAGE:-maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e}"
+network="${BEC_E3_DOCKER_NETWORK:?missing E3 Docker network}"
+run_id="${BEC_E3_DOCKER_RUN_ID:?missing E3 run ID}"
+jar_path="$5"
+service="$6"
+runtime_path="$7"
+backend_root="${jar_path%/target/bec.jar}"
+if [[ "$backend_root" == "$jar_path" ]]; then
+  echo "Unexpected backend JAR path" >&2
+  exit 2
+fi
+
+port="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ports"][sys.argv[2]])' \
+  "$runtime_path/profile.json" "$service")"
+container="bec-e3-${run_id,,}-${service}-$(python3 -c 'import uuid; print(uuid.uuid4().hex[:6])')"
+
+docker run --detach \
+  --name "$container" \
+  --label "com.bec.e3.run=$run_id" \
+  --network "$network" \
+  --network-alias "$service" \
+  --publish "127.0.0.1:${port}:${port}" \
+  --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$runtime_path,dst=/runtime" \
+  --mount "type=bind,src=$jar_path,dst=/opt/bec/bec.jar,readonly" \
+  --mount "type=bind,src=$backend_root/web,dst=/app/web,readonly" \
+  --entrypoint java \
+  "$image" \
+  "${@:1:3}" -jar /opt/bec/bec.jar "$service" /runtime \
+  >/dev/null
+
+docker logs --follow "$container" &
+log_pid=$!
+cleanup() {
+  status=$?
+  trap - EXIT TERM INT
+  docker stop --time 3 "$container" >/dev/null 2>&1 || true
+  kill "$log_pid" >/dev/null 2>&1 || true
+  wait "$log_pid" >/dev/null 2>&1 || true
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 143' TERM INT
+
+while [[ "$(docker inspect --format '{{.State.Running}}' "$container" 2>/dev/null || true)" == "true" ]]; do
+  sleep .2
+done
+
+exit_code="$(docker inspect --format '{{.State.ExitCode}}' "$container" 2>/dev/null || echo 1)"
+wait "$log_pid" || true
+exit "${exit_code:-1}"

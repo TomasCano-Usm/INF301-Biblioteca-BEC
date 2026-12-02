@@ -1,0 +1,571 @@
+{
+  "recorded_at_utc": "2026-11-30T21:30:49.954576+00:00",
+  "profile": "h2",
+  "browser": "Chromium / Playwright",
+  "backend": "API Gateway HTTPS con H2 temporal; runtime retirado al terminar test_frontend_local.py",
+  "responsiveness": [
+    "390x844",
+    "768x1024",
+    "1024x768",
+    "1440x900"
+  ],
+  "checks": [
+    {
+      "name": "P01 catálogo anónimo con catálogo real",
+      "passed": true
+    },
+    {
+      "name": "P03 cuenta personal con agregación GraphQL",
+      "passed": true
+    },
+    {
+      "name": "P01 solicitud de préstamo con clave de idempotencia y respuesta real",
+      "passed": true
+    },
+    {
+      "name": "P01/P03 reserva y cancelación mediante servicios reales",
+      "passed": true
+    },
+    {
+      "name": "P03 cancelación de solicitud pendiente",
+      "passed": true
+    },
+    {
+      "name": "P05 inscripción administrativa con autorización y alta reales",
+      "passed": true
+    },
+    {
+      "name": "P05 consulta de ficha y reenvío de activación",
+      "passed": true
+    },
+    {
+      "name": "P10 bandeja TEST y activación a través del Gateway",
+      "passed": true
+    },
+    {
+      "name": "P02 activación y login con cuenta creada por ADMIN",
+      "passed": true
+    },
+    {
+      "name": "P06 verificación y entrega del préstamo solicitada",
+      "passed": true
+    },
+    {
+      "name": "P09 consulta del comprobante Home emitido por el servicio",
+      "passed": true
+    },
+    {
+      "name": "P07 control de salida software para préstamo HOME",
+      "passed": true
+    },
+    {
+      "name": "P07 devolución con vencimiento de reposición calculado por backend",
+      "passed": true
+    },
+    {
+      "name": "P08 consulta administrativa de morosidad",
+      "passed": true
+    },
+    {
+      "name": "Responsive P01 validado a 390×844, 768×1024, 1024×768 y 1440×900",
+      "passed": true
+    },
+    {
+      "name": "Sin errores JavaScript y llamadas de negocio a través del API Gateway",
+      "passed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-ac53cf26-9112-484a-9d1c-201dc1dafa71\",\"names\":\"Andrea Ejemplo\",\"surnames\":\"Datos Ficticios\",\"state\":\"ACTIVE\",\"email\":\"lector@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[]}}}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-ac53cf26-9112-484a-9d1c-201dc1dafa71\",\"names\":\"Andrea Ejemplo\",\"surnames\":\"Datos Ficticios\",\"state\":\"ACTIVE\",\"email\":\"lector@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[]}}}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/requests/q-4b50df73-6527-4d1c-8333-510da1ddbb52",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-ac53cf26-9112-484a-9d1c-201dc1dafa71\",\"names\":\"Andrea Ejemplo\",\"surnames\":\"Datos Ficticios\",\"state\":\"ACTIVE\",\"email\":\"lector@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[]}}}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/reservations",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-ac53cf26-9112-484a-9d1c-201dc1dafa71\",\"names\":\"Andrea Ejemplo\",\"surnames\":\"Datos Ficticios\",\"state\":\"ACTIVE\",\"email\":\"lector@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[{\"id\":\"v-3d100ca0-70fe-4867-a128-59ec2a74f4e0\",\"copyId\":\"BEC-0001-1\",\"date\":\"2026-12-01\",\"mode\":\"ROOM\",\"state\":\"ACTIVE\"}]}}}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/reservations/v-3d100ca0-70fe-4867-a128-59ec2a74f4e0",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-ac53cf26-9112-484a-9d1c-201dc1dafa71\",\"names\":\"Andrea Ejemplo\",\"surnames\":\"Datos Ficticios\",\"state\":\"ACTIVE\",\"email\":\"lector@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[{\"id\":\"v-3d100ca0-70fe-4867-a128-59ec2a74f4e0\",\"copyId\":\"BEC-0001-1\",\"date\":\"2026-12-01\",\"mode\":\"ROOM\",\"state\":\"CANCELLED\"}]}}}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/readers",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers/r-0f3d8707-685c-4f9e-a1e0-c83fc1298ece",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/readers/r-0f3d8707-685c-4f9e-a1e0-c83fc1298ece/activation",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/activate",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 200,
+      "response": "{\"data\":{\"account\":{\"reader\":{\"id\":\"r-0f3d8707-685c-4f9e-a1e0-c83fc1298ece\",\"names\":\"Lectora E2E\",\"surnames\":\"Datos de prueba\",\"state\":\"ACTIVE\",\"email\":\"lectora-e2e-6fa107fe@bec.example.invalid\"},\"totalLoans\":0,\"page\":0,\"hasMore\":false,\"sanctionUntil\":null,\"loans\":[],\"reservations\":[]}}}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/policy",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/reservations",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers/r-7411ff5f-313d-4fd3-bd82-a4a8eab11dac",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/requests/q-288f48de-71f0-43cf-99ac-716617c05db7/issue",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/loans/l-288f48de-71f0-43cf-99ac-716617c05db7/receipt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/exit-check/BEC-0002-1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/returns",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/exit-check/BEC-0002-1",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/overdue",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "non-api",
+      "status": 200
+    }
+  ],
+  "javascript_errors": [],
+  "business_data_persisted": false,
+  "passed": true,
+  "test_reader_email": "[redactado]",
+  "created_test_runtime": "eliminado por test_frontend_local.py al finalizar"
+}

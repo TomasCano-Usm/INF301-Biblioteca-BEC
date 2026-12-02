@@ -1,0 +1,150 @@
+{
+  "run_id": "RUN-E3-H2-03",
+  "recorded_at_utc": "2026-11-30T21:21:11.505187+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "working_tree": "dirty and not frozen",
+    "backend_jar_sha256": "f4037608554e8e398fe58823d558f4769d9004dfb8b75a32c48e1e567e02d807"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "viewport": "1440x900",
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "reader_created_http_201",
+      "passed": true
+    },
+    {
+      "name": "initial_activation_mail_arrived_before_resend",
+      "passed": true,
+      "matching_messages": 1
+    },
+    {
+      "name": "resend_activation_http_200",
+      "passed": true
+    },
+    {
+      "name": "mailbox_waited_for_initial_and_renewed_delivery",
+      "passed": true,
+      "matching_messages": 2
+    },
+    {
+      "name": "initial_and_renewed_messages_rendered",
+      "passed": true,
+      "matching_messages": 2
+    },
+    {
+      "name": "previous_activation_revoked",
+      "passed": true,
+      "http_status": 400,
+      "error_code": "INVALID_ACTIVATION"
+    },
+    {
+      "name": "renewed_activation_accepted",
+      "passed": true,
+      "http_status": 200
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "correlation_id": "d9061ccc-109b-4266-8539-9fd56ac9922f"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200,
+      "correlation_id": "c2378b42-4e95-45b0-aef9-1b8875a91765"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200,
+      "correlation_id": "a302f99f-772a-4f52-a188-bf3653817af1"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/activate",
+      "status": 400,
+      "error_code": "INVALID_ACTIVATION",
+      "correlation_id": "602d5fb1-02a2-41ab-b4f9-8a90ae2d47c4"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/activate",
+      "status": 200,
+      "correlation_id": "ac52cabb-e5a3-42d1-863b-7bbe49ea2343"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "correlation_id": "ac1cd60b-047f-461f-a869-3e6f81aabbcd"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "correlation_id": "0d683451-a39d-4e95-952d-7385938f1579"
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200,
+      "correlation_id": "c8503fe9-f1d1-493f-a0e9-f7e3cc6cc116"
+    },
+    {
+      "method": "POST",
+      "path": "/api/readers",
+      "status": 201,
+      "correlation_id": "da69f239-9a21-4e13-b3e6-c3de5d35aed1"
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200,
+      "correlation_id": "3d5e4f59-0657-4371-906c-911bfb4f2357"
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200,
+      "correlation_id": "1fe23b7d-3d8e-4ae4-a22d-d038f21eb6f5"
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers",
+      "status": 200,
+      "correlation_id": "e5380a00-db80-494c-bf64-7037b08aaaca"
+    },
+    {
+      "method": "GET",
+      "path": "/api/readers/r-a5e033ce-bf37-4e59-89bd-d0c23c14f499",
+      "status": 200,
+      "correlation_id": "e9aaadee-613a-4fb3-90f9-370b4d509d54"
+    },
+    {
+      "method": "POST",
+      "path": "/api/readers/r-a5e033ce-bf37-4e59-89bd-d0c23c14f499/activation",
+      "status": 200,
+      "correlation_id": "36b33615-3646-45c4-91c3-108325630891"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/mailbox",
+      "status": 200,
+      "correlation_id": "fda29660-7dd5-4842-a61e-0c7752709281"
+    }
+  ],
+  "result": "PASSED",
+  "service_log_summary": {},
+  "cleanup": "Vite y servicios detenidos; runtime y H2 sintéticos eliminados; Oracle no utilizado."
+}

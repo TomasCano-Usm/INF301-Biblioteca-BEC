@@ -1,0 +1,160 @@
+{
+  "run_id": "RUN-E3-P02P03-12",
+  "recorded_at_utc": "2026-12-01T14:54:57.727218+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "de1e8c8e312c0f4208e84158615afb04ce0a771468607193271c48b4559b7bb0",
+    "backend_jar_sha256": "bac16f8a7aa8e11ff5eed1aa15966d5416af08509bf94e650e7e5efa2e3f0aca"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21 (UID/GID actual); Temurin 21.0.7, Maven 3.9.9 y keytool",
+    "java_container_image": "maven:3.9.9-eclipse-temurin-21",
+    "service_network": "dedicated per-run Docker bridge, removed afterward",
+    "run_id": "RUN-E3-P02P03-12",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "Preflight H2 has all 12 seeded catalog titles",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "total": 12,
+        "returned": 12
+      }
+    },
+    {
+      "name": "Preflight React displays the first catalog page from its API response",
+      "passed": true,
+      "detail": {
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "78cb36bd-d6cb-456c-a187-b84e27facde1"
+      }
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "passed": true,
+      "detail": {
+        "mode": "HOME",
+        "state": "PENDING",
+        "correlation_id": "81ad9634-60e7-4076-8ea7-0bb6d866a382"
+      }
+    },
+    {
+      "name": "P02-A React sent selected HOME copy and generated idempotency key",
+      "passed": true,
+      "detail": {
+        "selected_copy": "BEC-0001-1",
+        "selected_mode": "HOME",
+        "body_copy_matches": true,
+        "idempotency_key_present": true,
+        "request_id_present": true
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "Preflight H2 catalog API",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "217ae195-2c9e-46eb-b599-ce03db3d82de",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "81ad9634-60e7-4076-8ea7-0bb6d866a382",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    }
+  ],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [
+    "evidencias/p02-p03/RUN-E3-P02P03-12/RUN-E3-P02P03-12-catalog-1440x900.png"
+  ],
+  "fixtures": {
+    "reader_a_id": "r-7b565e62-9aa0-4a0c-8217-21fd99c19e1d",
+    "reader_b_id": "r-7f529054-5941-40ad-a021-a43e8df04991",
+    "document_title": "Cuentos de la biblioteca",
+    "copy_id": "BEC-0001-1",
+    "negative_test_copy_id": "BEC-0001-2",
+    "request_id": "q-548b802e-ce17-4671-b5af-b91a6a868ecc"
+  },
+  "javascript_errors": [],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "preflight_react_catalog_and_P02_GUI_request",
+    "type": "TimeoutError",
+    "frames": [
+      {
+        "file": "test_protocol_p02_p03.py",
+        "line": 858,
+        "function": "main"
+      },
+      {
+        "file": "_generated.py",
+        "line": 15543,
+        "function": "click"
+      },
+      {
+        "file": "_sync_base.py",
+        "line": 115,
+        "function": "_sync"
+      },
+      {
+        "file": "_locator.py",
+        "line": 160,
+        "function": "click"
+      },
+      {
+        "file": "_frame.py",
+        "line": 549,
+        "function": "click"
+      },
+      {
+        "file": "_connection.py",
+        "line": 69,
+        "function": "send"
+      },
+      {
+        "file": "_connection.py",
+        "line": 558,
+        "function": "wrap_api_call"
+      }
+    ]
+  },
+  "service_log_summary": {},
+  "docker_cleanup": {
+    "labeled_containers_found": 10,
+    "network_removed": true,
+    "network_error": null
+  },
+  "cleanup": "Vite and temporary services stopped; labeled containers and the private H2 bridge network removed; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

@@ -1,0 +1,103 @@
+{
+  "run_id": "RUN-E3-P02P03-04",
+  "recorded_at_utc": "2026-12-01T14:09:59.582765+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "0de2cec6f44075c5d4c815914ed3d24ad4c07347adba2de7c2837ecd9f419ee9",
+    "backend_jar_sha256": "cdca78d9827d498d350b8c6fb43da9b8527585996e6f8bff0332f6e5a2bf8d9c"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21; Temurin 21.0.7 incl keytool",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [],
+  "http": [],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "start_h2_services",
+    "type": "PermissionError",
+    "errno": 1,
+    "resource": "maven-archiver",
+    "frames": [
+      {
+        "file": "test_protocol_p02_p03.py",
+        "line": 356,
+        "function": "main"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 1085,
+        "function": "__exit__"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 1089,
+        "function": "cleanup"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 1069,
+        "function": "_rmtree"
+      },
+      {
+        "file": "shutil.py",
+        "line": 785,
+        "function": "rmtree"
+      },
+      {
+        "file": "shutil.py",
+        "line": 686,
+        "function": "_rmtree_safe_fd"
+      },
+      {
+        "file": "shutil.py",
+        "line": 686,
+        "function": "_rmtree_safe_fd"
+      },
+      {
+        "file": "shutil.py",
+        "line": 686,
+        "function": "_rmtree_safe_fd"
+      },
+      {
+        "file": "shutil.py",
+        "line": 717,
+        "function": "_rmtree_safe_fd"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 1040,
+        "function": "onexc"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 425,
+        "function": "_resetperms"
+      },
+      {
+        "file": "tempfile.py",
+        "line": 416,
+        "function": "_dont_follow_symlinks"
+      }
+    ]
+  },
+  "cleanup": "Vite and temporary services stopped; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

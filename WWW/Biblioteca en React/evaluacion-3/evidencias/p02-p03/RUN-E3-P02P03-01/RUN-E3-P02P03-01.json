@@ -1,0 +1,34 @@
+{
+  "run_id": "RUN-E3-P02P03-01",
+  "recorded_at_utc": "2026-12-01T13:59:23.645311+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "b3c78ec7a12d70299ea5997d1a407256f1e920b6c67728e1ee5c88f558fe894c",
+    "backend_jar_sha256": "ed824b03ab1530191c7f40f6a6009bb89ea8de761c30585e059cb103f8215cfa"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21; Temurin 21.0.7",
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [],
+  "http": [],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [],
+  "result": "HARNESS_ERROR",
+  "failure": {
+    "stage": "create_disposable_h2",
+    "type": "PermissionError"
+  },
+  "cleanup": "Vite and temporary services stopped; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

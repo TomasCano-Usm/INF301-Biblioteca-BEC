@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+image="${BEC_E3_JAVA_IMAGE:-maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e}"
+repo="${BEC_TEST_MAVEN_REPO:-/tmp/opencode/bec-e3-m2-user}"
+home="${BEC_E3_MAVEN_HOME:-/tmp/opencode/bec-e3-home}"
+mkdir -p "$repo" "$home"
+repo="$(realpath "$repo")"
+home="$(realpath "$home")"
+
+exec docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --env "HOME=$home" \
+  --mount "type=bind,src=$PWD,dst=$PWD" \
+  --mount "type=bind,src=$repo,dst=$repo" \
+  --mount "type=bind,src=$home,dst=$home" \
+  --workdir "$PWD" \
+  --entrypoint mvn \
+  "$image" "$@"

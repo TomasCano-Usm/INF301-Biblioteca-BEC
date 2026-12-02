@@ -1,0 +1,46 @@
+{
+  "run_id": "RUN-E3-H2-05",
+  "recorded_at_utc": "2026-11-30T21:30:49.954576+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "workflow_test_sha256": "b329eaa47d89a25b09fc15710350de4c6febdfca5ee0ae150d4cc16a3ad4b837",
+    "backend_source": "git archive HEAD",
+    "backend_jar_sha256": "a078878099f3e49411cb4b42b62a5a1665d01bcdeb5cda5136aa7e975dd51550"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "viewports": ["1440x900", "390x844", "768x1024", "1024x768"],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "results": {
+    "ui_checks": "25/25 passed",
+    "workflow_groups": "16/16 passed",
+    "javascript_errors": 0,
+    "maven_build": "BUILD SUCCESS"
+  },
+  "workflow_coverage": [
+    "catálogo público y filtros",
+    "Mi cuenta con consulta GraphQL real y datos de fixture",
+    "solicitud HOME y cancelación",
+    "inscripción administrativa y reenvío de activación",
+    "bandeja TEST, activación y login",
+    "entrega de solicitud, comprobante y control de salida",
+    "devolución, disponibilidad y morosidad"
+  ],
+  "limitations": [
+    "CA02 no se cierra: no se verificó persistencia de la solicitud en una sesión nueva ni replay/conflicto de Idempotency-Key.",
+    "CA03 no se cierra: no se probó titularidad cruzada, cobertura demostrable de los cuatro servicios, límites GraphQL ni caída/recuperación de dependencia.",
+    "La suite original RUN-E3-H2-01 falló en sincronización de los dos correos y se conserva como evidencia histórica.",
+    "El runtime H2 y sus datos sintéticos se eliminaron tras la ejecución; el resultado no es una validación del Oracle."
+  ],
+  "artifacts": {
+    "ui_report": "react.json",
+    "workflow_report": "frontend-workflows.json",
+    "evidence_directory": "RUN-E3-H2-05/"
+  },
+  "cleanup": "Vite, servicios, runtime y datos H2 sintéticos eliminados; Oracle no utilizado."
+}

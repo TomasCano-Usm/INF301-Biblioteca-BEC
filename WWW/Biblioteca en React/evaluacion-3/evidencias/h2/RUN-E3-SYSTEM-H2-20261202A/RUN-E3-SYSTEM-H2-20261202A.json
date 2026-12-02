@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-E3-SYSTEM-H2-20261202A",
+  "run_type": "supplementary_backend_integration_tests",
+  "observed_at_utc": "2026-12-02T13:44:05.458820Z",
+  "timestamp_basis": "mtime of the final Surefire XML report; test start time was not captured",
+  "provenance": {
+    "git_head": "5e86d465bd696b6c4e4f4d03b11898cd553d971d",
+    "working_tree": "dirty; tests ran against the existing working tree, not a clean checkout",
+    "source_sha256": {
+      "src/test/java/cl/bec/SystemTest.java": "d02a214291393ed89d26c9e86bcf407c3e8e2291eac9d49a9265e9cfb552043b",
+      "src/test/java/cl/bec/PoliciesTest.java": "5e24324f174cf6d6a37858f0f2c2540e52906335880db5de81441342f97f544d",
+      "pom.xml": "83d67ecfb82fe72c770c6b2df41efd6094ef01a0efe2744f70acf108c21a247a",
+      "scripts/setup.py": "0329181a528af06d69e3b1050561b7f7f480b86d3f251deabe90fdff62d5e72b"
+    },
+    "java_python_src_manifest_sha256": "88c43acc2984ad1119fc932df843aef26f7a9215c9cf12c09321eb802853e054"
+  },
+  "execution": {
+    "command": "BEC_E3_JAVA_IMAGE=bec-e3-maven-python:20261202 '../Biblioteca en React/evaluacion-3/scripts/mvn' -q test",
+    "working_directory": "WWW/entrega_caso16",
+    "runner": "repository evaluation-3/scripts/mvn wrapper; Docker container used --rm",
+    "image": {
+      "tag": "bec-e3-maven-python:20261202",
+      "image_id": "sha256:c11dbca8a3cbab3bacea3aeecdfa8d9ab6a68d8c25702ff61f929cd49141be65",
+      "base": "maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e",
+      "tools": "Maven 3.9.9, Temurin 21.0.7, Python 3, python3-cryptography, OpenSSL",
+      "dockerfile_sha256": "844e183a4f6b3d591bbdc4795273e704f92acca835f356dac78e77583a456539",
+      "dockerfile_location": "temporary, outside repository at /tmp/opencode/bec-e3-maven-python/Dockerfile"
+    },
+    "runtime": "Disposable H2 test runtime and TLS listeners on loopback, created by SystemTest setup inside the ephemeral Docker container. @AfterAll closed the service nodes; no matching test container remained afterward.",
+    "runtime_path_artifact": "target/test-runtime.txt contained only the ephemeral runtime path, not credentials; raw logs/XML were not copied into this evidence."
+  },
+  "result": {
+    "status": "PASSED",
+    "test_methods_total": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "class": "cl.bec.PoliciesTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "duration_seconds": 1.385,
+        "coverage": "T_UNIT_01 through T_UNIT_05, including T_UNIT_03 sanction exact-expiry, +1 second and 30-day cap."
+      },
+      {
+        "class": "cl.bec.SystemTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "duration_seconds": 41.869,
+        "coverage": "T01-T21: catalog, sessions/roles/activation, CRUD, idempotency/ownership, reservations, delivery/identity/receipt/exit, GraphQL/payments, ROOM overdue/return/sanction, reminders, outage recovery, secret scope, TEST mail, expiry, multimedia, filters and stock/rollback."
+      }
+    ],
+    "t11_exact_buffer": {
+      "test": "SystemTest.T11_devolucionSancionYBufferExacto",
+      "source_line": 251,
+      "after_return_seconds": [
+        1799,
+        1800
+      ],
+      "at_1799_seconds": "copy remains RESHELVING after pump()",
+      "at_1800_seconds": "copy becomes AVAILABLE after pump()",
+      "after_1800_assertion": false,
+      "r15_status": "PARCIAL; acceptance also requires the post-boundary state, not asserted by T11"
+    }
+  },
+  "scope_and_limits": [
+    "Supplementary to the browser protocol runs; these 26 JUnit test methods are not added to the core 472/472 metric.",
+    "Backend integration tests only; no frontend/browser/mobile manual protocol or clean-checkout replay.",
+    "Uses disposable H2 and TEST adapters only. No Oracle was used; no real SMTP, biometric hardware or RFID integration was tested.",
+    "The T11 mutable-clock assertions cover 1799 and exactly 1800 seconds, but not +1801 seconds; R15 stays PARCIAL.",
+    "This test run used a temporary, unversioned image and external Dockerfile; it records evidence for the dirty-tree source hashes, not clean-checkout acceptance."
+  ],
+  "reproducibility_followup": {
+    "versioned_dockerfile": "scripts/Dockerfile.maven-h2-tests",
+    "dockerfile_sha256": "844e183a4f6b3d591bbdc4795273e704f92acca835f356dac78e77583a456539",
+    "matches_dockerfile_used_for_test_run": true,
+    "documented_docker_build_verified": true,
+    "test_run_used_versioned_dockerfile": false
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "run_id": "RUN-E3-P02P03-11",
+  "recorded_at_utc": "2026-12-01T14:51:12.569642+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "154e20fe9c8077e7a38fb0edbb4bf29aa3aefb67a1c580a4eb989c1df72dfd7d",
+    "backend_jar_sha256": "19cfaa4375f95a1f2dbf3fae84e081069e0b6ab905306ec19750e4935ccaa5be"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven:3.9.9-eclipse-temurin-21 (UID/GID actual); Temurin 21.0.7, Maven 3.9.9 y keytool",
+    "java_container_image": "maven:3.9.9-eclipse-temurin-21",
+    "service_network": "dedicated per-run Docker bridge, removed afterward",
+    "run_id": "RUN-E3-P02P03-11",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "Preflight H2 has all 12 seeded catalog titles",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "total": 12,
+        "returned": 12
+      }
+    },
+    {
+      "name": "Preflight React displays the first catalog page from its API response",
+      "passed": true,
+      "detail": {
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "5fa2008d-1a47-4649-9abb-87b2add5ac92"
+      }
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "passed": true,
+      "detail": {
+        "mode": "HOME",
+        "state": "PENDING",
+        "correlation_id": "feb60b32-fad2-4c47-8b5e-b5ba9e6b8ff4"
+      }
+    },
+    {
+      "name": "P02-A React sent selected HOME copy and generated idempotency key",
+      "passed": false,
+      "detail": {
+        "selected_copy": "BEC-0001-1",
+        "selected_mode": "HOME",
+        "body_copy_matches": true,
+        "idempotency_key_present": true,
+        "request_id_present": true
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "Preflight H2 catalog API",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "6fa70264-6130-49fd-bdec-35d2876bc27b",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "feb60b32-fad2-4c47-8b5e-b5ba9e6b8ff4",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    }
+  ],
+  "graphql": [],
+  "traces": [],
+  "screenshots": [
+    "evidencias/p02-p03/RUN-E3-P02P03-11/RUN-E3-P02P03-11-catalog-1440x900.png"
+  ],
+  "fixtures": {
+    "reader_a_id": "r-a3cd1f11-5991-43f5-80bd-97fa123b911e",
+    "reader_b_id": "r-2a63f878-361f-46c6-8898-3011fa3091a1",
+    "document_title": "Cuentos de la biblioteca",
+    "copy_id": "BEC-0001-01"
+  },
+  "javascript_errors": [],
+  "result": "INCOMPLETE",
+  "failure": {
+    "stage": "preflight_react_catalog_and_P02_GUI_request",
+    "check": "P02-A React sent selected HOME copy and generated idempotency key"
+  },
+  "service_log_summary": {},
+  "docker_cleanup": {
+    "labeled_containers_found": 10,
+    "network_removed": true,
+    "network_error": null
+  },
+  "cleanup": "Vite and temporary services stopped; labeled containers and the private H2 bridge network removed; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

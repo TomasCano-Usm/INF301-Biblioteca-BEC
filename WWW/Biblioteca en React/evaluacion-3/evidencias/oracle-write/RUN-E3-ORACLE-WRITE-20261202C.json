@@ -1,0 +1,209 @@
+{
+  "run_id": "RUN-E3-ORACLE-WRITE-20261202C",
+  "recorded_at_utc": "2026-12-02T02:56:45.953965+00:00",
+  "environment": {
+    "database": "Oracle aislado, proyecto bec-e3-oracle-write-20261202c",
+    "volume": "bec-e3-oracle-write-20261202c_oracle-data",
+    "api": "https://localhost:18443",
+    "gateway_image_id": "sha256:548e1e8261a86ab1b526c0df721dc675904bec7827e9f0bd6abb5f05ecbd54ef",
+    "oracle_image": "bec-oracle-java:1.0",
+    "oracle_image_id": "sha256:ea4e737236646600d022af7f1efa643a180c102e273ed0442a40daeb8dc8a28f"
+  },
+  "synthetic_record": {
+    "resource_id": "d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+    "title": "E3 Oracle aislado 10e1d26008",
+    "stock": 0
+  },
+  "checks": [
+    {
+      "id": "ORA-WRITE-01",
+      "expected": "HTTP 200 LIBRARIAN",
+      "observed_status": 200,
+      "observed_role": "LIBRARIAN",
+      "passed": true
+    },
+    {
+      "id": "ORA-WRITE-02",
+      "expected": "HTTP 201 documento ACTIVE",
+      "observed_status": 201,
+      "resource_id": "d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "observed_state": "ACTIVE",
+      "passed": true
+    },
+    {
+      "id": "ORA-WRITE-03",
+      "expected": "GET público recupera el mismo documento persistido",
+      "observed_status": 200,
+      "resource_id": "d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "state": "ACTIVE",
+      "total_copies": 0,
+      "passed": true
+    },
+    {
+      "id": "ORA-WRITE-04",
+      "expected": "El documento persiste después del reinicio de Inventory",
+      "observed_status": 200,
+      "resource_id": "d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "state": "ACTIVE",
+      "passed": true
+    },
+    {
+      "id": "ORA-WRITE-05",
+      "expected": "El documento de prueba se archiva mediante API",
+      "observed_status": 200,
+      "state": "ARCHIVED",
+      "passed": true
+    },
+    {
+      "id": "ORA-WRITE-06",
+      "expected": "Documento archivado deja de aparecer en catálogo",
+      "observed_status": 404,
+      "observed_error_code": "NOT_FOUND",
+      "passed": true
+    }
+  ],
+  "result": "PASSED",
+  "note": "Credenciales y respuestas se mantuvieron en memoria; no se guardaron tokens, contraseñas ni payloads de autenticación.",
+  "backend_jar_sha256": "61adf5e018cb683e53107f8b30ce90cdba790e3599bf8491c8aa4929cb3c1c07",
+  "operations": [
+    {
+      "step": "gateway_health",
+      "method": "GET",
+      "path": "/api/health",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-02T02:53:23.471692Z",
+      "correlation_id": "71647d25-69f6-4326-8356-b31e2625824e",
+      "trace_services": [
+        "gateway"
+      ]
+    },
+    {
+      "step": "librarian_login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-02T02:56:41.627735Z",
+      "correlation_id": "9ab84ba6-c957-4b8f-ad6c-3f6e3e5f1469",
+      "trace_services": [
+        "gateway",
+        "auth"
+      ],
+      "note": "La credencial y el token no se guardan."
+    },
+    {
+      "step": "create_synthetic_document",
+      "method": "POST",
+      "path": "/api/documents",
+      "http_status": 201,
+      "timestamp_utc": "2026-12-02T02:56:42.199107Z",
+      "correlation_id": "379e60aa-b71f-442b-b239-c9407de54383",
+      "trace_services": [
+        "gateway",
+        "auth",
+        "inventory"
+      ],
+      "resource_id": "d-209c0147-cfa5-4987-af83-6deee1e3aa14"
+    },
+    {
+      "step": "read_after_create",
+      "method": "GET",
+      "path": "/api/catalog/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-02T02:56:42.333389Z",
+      "correlation_id": "d7acb3c2-aebf-4f89-8fc2-584948a0acb8",
+      "trace_services": [
+        "gateway",
+        "inventory"
+      ]
+    },
+    {
+      "step": "inventory_restart_retry_1",
+      "method": "GET",
+      "path": "/api/catalog/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 502,
+      "timestamp_utc": "2026-12-02T02:56:43.317119Z",
+      "correlation_id": "75aa093c-a537-4043-87da-9bdaafd4af57",
+      "trace_services": [
+        "gateway"
+      ],
+      "note": "Transitorio mientras el servicio aislado Inventory reiniciaba."
+    },
+    {
+      "step": "inventory_restart_retry_2",
+      "method": "GET",
+      "path": "/api/catalog/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 502,
+      "timestamp_utc": "2026-12-02T02:56:44.334151Z",
+      "correlation_id": "c75891d8-bfc6-4312-9324-3ef8554f6bc7",
+      "trace_services": [
+        "gateway"
+      ],
+      "note": "Transitorio mientras el servicio aislado Inventory reiniciaba."
+    },
+    {
+      "step": "read_after_inventory_restart",
+      "method": "GET",
+      "path": "/api/catalog/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-02T02:56:45.581628Z",
+      "correlation_id": "54467480-0833-4694-bcf9-02ec280f3bda",
+      "trace_services": [
+        "gateway",
+        "inventory"
+      ]
+    },
+    {
+      "step": "archive_synthetic_document",
+      "method": "DELETE",
+      "path": "/api/documents/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-02T02:56:45.822929Z",
+      "correlation_id": "9d4770e3-6046-4cbd-a5db-6d929c34f67f",
+      "trace_services": [
+        "gateway",
+        "auth",
+        "inventory"
+      ]
+    },
+    {
+      "step": "read_after_archive",
+      "method": "GET",
+      "path": "/api/catalog/d-209c0147-cfa5-4987-af83-6deee1e3aa14",
+      "http_status": 404,
+      "timestamp_utc": "2026-12-02T02:56:45.952800Z",
+      "correlation_id": "5d6e9d36-5cad-45cd-a90e-a9a11aeb7e2a",
+      "trace_services": [
+        "gateway",
+        "inventory"
+      ],
+      "error_code": "NOT_FOUND"
+    }
+  ],
+  "inventory_restart": {
+    "container": "bec-e3-oracle-write-20261202c-inventory-1",
+    "timestamp_utc": "2026-12-02T02:56:45.075692Z",
+    "outcome": "running; same document subsequently returned HTTP 200"
+  },
+  "limitations": [
+    "Prueba acotada de API sobre una instancia Oracle descartable, no un ciclo integral UI ni la aceptación ORA03-ORA12.",
+    "La imagen de aplicación probada se identifica por image ID y hash del JAR; no se afirma que corresponda al HEAD actual.",
+    "El perfil Oracle no arrancó de forma directa con los scripts versionados; el workaround de listener se mantuvo en archivos temporales aislados. La reproducibilidad de ese perfil desde el repositorio sigue pendiente.",
+    "Dos GET recibieron 502 durante el reinicio de Inventory; el sondeo toleró esa indisponibilidad transitoria y la lectura posterior fue 200.",
+    "El documento de prueba fue archivado por API; luego se retiraron el proyecto, sus cinco contenedores, tres redes, volumen Oracle aislado y runtime temporal."
+  ],
+  "bootstrap_adjustments": {
+    "line_endings": "Los scripts Oracle utilizados por el proyecto aislado se normalizaron a LF en /tmp para evitar el error de intérprete de archivos CRLF.",
+    "listener": "La versión tls.sh versionada no registró FREEPDB1 con el listener TLS del contenedor; se usó solo en el runtime aislado una copia temporal del tls.sh que estaba activo en el despliegue compartido, que configura registro IPC/LOCAL_LISTENER. No se cambió el archivo versionado ni se modificó el despliegue compartido.",
+    "gateway_port": "El override aislado se corrigió a 127.0.0.1:18443 hacia el puerto interno 18443 requerido por el runtime."
+  },
+  "cleanup": {
+    "completed_at_utc": "2026-12-02T03:04:58Z",
+    "compose_project_down_with_volumes": true,
+    "isolated_containers_removed": 5,
+    "isolated_networks_removed": 3,
+    "isolated_oracle_volume_removed": "bec-e3-oracle-write-20261202c_oracle-data",
+    "runtime_and_temporary_files_removed": true,
+    "shared_oracle": "not stopped; not written; still running/healthy with bec-caso16_oracle-data",
+    "test_document": "archived by API before isolated volume removal"
+  }
+}

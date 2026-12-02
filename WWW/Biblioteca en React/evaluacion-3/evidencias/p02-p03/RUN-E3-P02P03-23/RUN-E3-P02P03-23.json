@@ -1,0 +1,1219 @@
+{
+  "run_id": "RUN-E3-P02P03-23",
+  "recorded_at_utc": "2026-12-02T01:42:31.576118+00:00",
+  "version": {
+    "repository_head": "5e86d46",
+    "working_tree": "dirty and not frozen; frontend from current working tree",
+    "frontend_source_sha256": "30f4695f97f618f5eb41aa22047e668618780b2c16f77eb7a7b6d302126a1965",
+    "backend_source": "git archive HEAD",
+    "test_script_sha256": "aed50840b2c11cf7333775712bf1d394a3473ef1f22daea4e40d3a9fd2a12447",
+    "backend_jar_sha256": "4cbc149d807c5b80f9937161921ae740ee95b6d0c5c520167d900611d9aba68f"
+  },
+  "environment": {
+    "profile": "temporary H2",
+    "browser": "Chromium headless / Playwright Python 1.55.0",
+    "java_maven_toolchain": "Docker maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e; Temurin 21; Maven 3.9.9",
+    "java_container_image": "maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e",
+    "service_network": "dedicated per-run Docker bridge, removed afterward",
+    "run_id": "RUN-E3-P02P03-23",
+    "graphql_limits": {
+      "max_query_depth": 6,
+      "max_query_complexity": 100,
+      "depth_probe": "Not independently triggerable: schema.graphqls has no recursive object path and its deepest valid selection is below depth 6."
+    },
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "seed": "synthetic only",
+    "oracle": "not used"
+  },
+  "checks": [
+    {
+      "name": "Secrets Manager returns the authorized auth bundle",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "field_names": [
+          "biometricKey",
+          "dataKey",
+          "dbPassword",
+          "dbUrl",
+          "dbUser",
+          "inbound",
+          "initialAccounts",
+          "outbound"
+        ],
+        "correlation_id": "e272767b-a32f-4905-8115-2b4179887a45"
+      }
+    },
+    {
+      "name": "Secrets Manager logs the authorized read without exporting values",
+      "passed": true,
+      "detail": {
+        "services": [
+          "secrets"
+        ],
+        "event_count": 1,
+        "correlation_id": "e272767b-a32f-4905-8115-2b4179887a45"
+      }
+    },
+    {
+      "name": "Secrets Manager rejects another service token",
+      "passed": true,
+      "detail": {
+        "http_status": 403,
+        "error_code": "SECRET_SCOPE",
+        "field_names_returned": 0,
+        "correlation_id": "25b35bfe-edfc-49cc-8f4e-43ac57731976"
+      }
+    },
+    {
+      "name": "Secrets Manager logs the denied scope without returning a bundle",
+      "passed": true,
+      "detail": {
+        "services": [
+          "secrets"
+        ],
+        "event_count": 1,
+        "correlation_id": "25b35bfe-edfc-49cc-8f4e-43ac57731976"
+      }
+    },
+    {
+      "name": "Preflight H2 has all 12 seeded catalog titles",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "total": 12,
+        "returned": 12
+      }
+    },
+    {
+      "name": "Preflight React displays the first catalog page from its API response",
+      "passed": true,
+      "detail": {
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "571ef188-e3db-45a7-8b00-243e9331a477"
+      }
+    },
+    {
+      "name": "Preflight selected a visible title with two available copies",
+      "passed": true,
+      "detail": {
+        "title_visible": true,
+        "available_copy_count": 2
+      }
+    },
+    {
+      "name": "P01-R Inventory outage is surfaced without stale catalog",
+      "passed": true,
+      "detail": {
+        "http_status": 502,
+        "error_code": "DEPENDENCY_UNAVAILABLE",
+        "stale_catalog_visible": false,
+        "correlation_id": "74fbc847-d22a-43c2-a527-f0bb0e19c3d4"
+      }
+    },
+    {
+      "name": "P01-R outage message remains usable on mobile without stale results",
+      "passed": true,
+      "detail": {
+        "no_horizontal_overflow": true
+      }
+    },
+    {
+      "name": "P01-R Inventory recovery restores the current catalog after retry",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "api_total": 12,
+        "api_page_titles": 10,
+        "visible_titles": 10,
+        "titles_match": true,
+        "correlation_id": "d916b4c8-2f4d-4155-82a3-e2795a8de3e3"
+      }
+    },
+    {
+      "name": "P01-R recovered mobile catalog has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P02-A mobile account navigation has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P02-A mobile catalog has no horizontal overflow before requesting",
+      "passed": true
+    },
+    {
+      "name": "P02-A HOME request dialog fits the mobile viewport",
+      "passed": true,
+      "detail": {
+        "no_horizontal_overflow": true
+      }
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "passed": true,
+      "detail": {
+        "mode": "HOME",
+        "state": "PENDING",
+        "correlation_id": "569dfa7d-3031-4d9d-992b-d42678123ef3"
+      }
+    },
+    {
+      "name": "P02-A React sent selected HOME copy and generated idempotency key",
+      "passed": true,
+      "detail": {
+        "selected_copy": "BEC-0012-1",
+        "selected_mode": "HOME",
+        "body_copy_matches": true,
+        "idempotency_key_present": true,
+        "request_id_present": true
+      }
+    },
+    {
+      "name": "P02-A mobile Mi cuenta displays the GUI-created request",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1,
+        "viewport": "390x844",
+        "no_horizontal_overflow": true
+      }
+    },
+    {
+      "name": "Preflight React emitted no uncaught JavaScript errors",
+      "passed": true,
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "name": "P02-R missing session rejected",
+      "passed": true
+    },
+    {
+      "name": "P02-A React request has owner and pending state",
+      "passed": true,
+      "detail": {
+        "state": "PENDING",
+        "owner_matches_session": true
+      }
+    },
+    {
+      "name": "P02-L same-key replay accepted",
+      "passed": true
+    },
+    {
+      "name": "P02-L replay returns original request ID",
+      "passed": true,
+      "detail": {
+        "same_id": true
+      }
+    },
+    {
+      "name": "P02-L changed payload with same key conflicts",
+      "passed": true
+    },
+    {
+      "name": "P02-A request persisted in owner query",
+      "passed": true
+    },
+    {
+      "name": "P02-A exactly one persisted request",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1,
+        "total_rows": 1
+      }
+    },
+    {
+      "name": "P02-A catalog state readable",
+      "passed": true
+    },
+    {
+      "name": "P02-A Inventory holds requested copy",
+      "passed": true,
+      "detail": {
+        "copy_state": "HELD"
+      }
+    },
+    {
+      "name": "P02-R librarian cannot create a reader request",
+      "passed": true
+    },
+    {
+      "name": "P02-R owner request list remains readable after role rejection",
+      "passed": true
+    },
+    {
+      "name": "P02-R wrong role caused no additional request",
+      "passed": true,
+      "detail": {
+        "request_count": 1
+      }
+    },
+    {
+      "name": "P02-R catalog unchanged after wrong-role rejection",
+      "passed": true
+    },
+    {
+      "name": "P02-R wrong role caused no Inventory mutation",
+      "passed": true,
+      "detail": {
+        "copy_state": "AVAILABLE"
+      }
+    },
+    {
+      "name": "P02-R reader session revoked",
+      "passed": true
+    },
+    {
+      "name": "P02-R revoked session rejected",
+      "passed": true
+    },
+    {
+      "name": "P02-A new session can read request",
+      "passed": true
+    },
+    {
+      "name": "P02-A request survives a new authenticated session",
+      "passed": true,
+      "detail": {
+        "matching_rows": 1,
+        "state": "PENDING"
+      }
+    },
+    {
+      "name": "P03 fixture HOME loan issued",
+      "passed": true
+    },
+    {
+      "name": "P03 fixture loan is active with a document",
+      "passed": true,
+      "detail": {
+        "state": "ACTIVE",
+        "has_items": true
+      }
+    },
+    {
+      "name": "P02-A React account shows the persisted request",
+      "passed": true,
+      "detail": {
+        "request_visible": true
+      }
+    },
+    {
+      "name": "P03-A React received the active loan through GraphQL",
+      "passed": true,
+      "detail": {
+        "matching_graphql_responses": 1
+      }
+    },
+    {
+      "name": "P03-A React GraphQL resolves Clients, Orders, Inventory and Payments fields",
+      "passed": true,
+      "detail": {
+        "reader_matches": true,
+        "document_id_matches": true,
+        "assessment": {
+          "amount": 0,
+          "currency": "CLP",
+          "state": "EXEMPT"
+        },
+        "errors": []
+      }
+    },
+    {
+      "name": "P03-A browser GraphQL response exposes a correlation ID",
+      "passed": true
+    },
+    {
+      "name": "P03-A correlation traverses Gateway and four internal subsystems",
+      "passed": true,
+      "detail": {
+        "observed_services": [
+          "auth",
+          "clients",
+          "gateway",
+          "graphql",
+          "inventory",
+          "orders",
+          "payments"
+        ],
+        "expected_services": [
+          "clients",
+          "gateway",
+          "graphql",
+          "inventory",
+          "orders",
+          "payments"
+        ]
+      }
+    },
+    {
+      "name": "P03-A React account viewport 1440x900 has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P03-A React account viewport 390x844 has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "P03-R GraphQL rejects missing session",
+      "passed": true
+    },
+    {
+      "name": "P03-L first=20 accepted",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [],
+        "problem": null
+      }
+    },
+    {
+      "name": "P03-L first=21 rejected with PAGINATION",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [
+          {
+            "code": "PAGINATION",
+            "path": [
+              "account"
+            ]
+          }
+        ],
+        "problem": null
+      }
+    },
+    {
+      "name": "P03-L query complexity above 100 rejected before returning data",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "error_count": 1,
+        "data_unavailable": true
+      }
+    },
+    {
+      "name": "P03-R cross-owner GraphQL denies without revealing reader B",
+      "passed": true,
+      "detail": {
+        "errors": [
+          {
+            "code": "RESOURCE_FORBIDDEN",
+            "path": [
+              "account"
+            ]
+          }
+        ],
+        "reader_b_data_absent": true
+      }
+    },
+    {
+      "name": "P03-L GraphQL returns other account fields with a Payments partial error",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "error_codes": [
+          "DEPENDENCY_UNAVAILABLE"
+        ],
+        "other_fields_available": true
+      }
+    },
+    {
+      "name": "P03-L React presents partial account data when Payments batch fails",
+      "passed": true,
+      "detail": {
+        "partial_warning_visible": true,
+        "account_loan_visible": true,
+        "payment_policy_failed": true
+      }
+    },
+    {
+      "name": "P03-L React marks only the failed policy as unavailable and offers retry",
+      "passed": true
+    },
+    {
+      "name": "P03-L GraphQL recovers after Payments is restored",
+      "passed": true,
+      "detail": {
+        "http_status": 200,
+        "errors": [],
+        "payments_in_trace": true
+      }
+    },
+    {
+      "name": "P03-L React retries and restores the policy while retaining account data",
+      "passed": true
+    },
+    {
+      "name": "React emitted no uncaught JavaScript errors",
+      "passed": true,
+      "detail": {
+        "count": 0
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "Preflight H2 catalog API",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "cfa8ec11-0355-42be-b90a-f3041bd71391",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A React HOME request accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "569dfa7d-3031-4d9d-992b-d42678123ef3",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R missing session rejected",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 401,
+      "error_code": "SESSION_REQUIRED",
+      "correlation_id": "359837da-28dd-46f8-9161-7940d082ea9d",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "P02-L same-key replay accepted",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 201,
+      "error_code": null,
+      "correlation_id": "d694baf3-1ec9-4443-96b7-b080bb6b46b7",
+      "expected_status": 201,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-L changed payload with same key conflicts",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 409,
+      "error_code": "IDEMPOTENCY_CONFLICT",
+      "correlation_id": "7b8f917f-4822-48b6-bdd2-46ff9bb1bd0c",
+      "expected_status": 409,
+      "expected_error_code": "IDEMPOTENCY_CONFLICT",
+      "passed": true
+    },
+    {
+      "name": "P02-A request persisted in owner query",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "4b6f6afc-0b7a-400c-a854-2d726cbab9d5",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-A catalog state readable",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "f433034c-3c36-4c4c-82b1-becddfc3eba6",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R librarian cannot create a reader request",
+      "method": "POST",
+      "path": "/api/requests",
+      "status": 403,
+      "error_code": "FORBIDDEN",
+      "correlation_id": "c0d802d6-5e03-4c21-81b2-60e7ceecfb64",
+      "expected_status": 403,
+      "expected_error_code": "FORBIDDEN",
+      "passed": true,
+      "login_correlation_id": "7ab69bc9-f1a1-4530-be97-42025ec38549"
+    },
+    {
+      "name": "P02-R owner request list remains readable after role rejection",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "fd00d669-061f-4be1-aa81-3dc6ad9a0054",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R catalog unchanged after wrong-role rejection",
+      "method": "GET",
+      "path": "/api/catalog",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "01c67c85-9468-4872-9f8b-2d16bddf461d",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R reader session revoked",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "10b7e8bf-97ee-4c37-858e-a3ac7d70b4dd",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P02-R revoked session rejected",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 401,
+      "error_code": "SESSION_EXPIRED",
+      "correlation_id": "960b6ce3-5bd2-4188-8a3c-1629e24f4e20",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_EXPIRED",
+      "passed": true
+    },
+    {
+      "name": "P02-A new session can read request",
+      "method": "GET",
+      "path": "/api/requests",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "0ef26553-78da-4e20-8d09-d5ac5553afbd",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P03 fixture HOME loan issued",
+      "method": "POST",
+      "path": "/api/requests/{id}/issue",
+      "status": 200,
+      "error_code": null,
+      "correlation_id": "0b5f5038-56ea-438b-9842-f27cd02731eb",
+      "expected_status": 200,
+      "expected_error_code": null,
+      "passed": true
+    },
+    {
+      "name": "P03-R GraphQL rejects missing session",
+      "method": "POST",
+      "path": "/api/graphql",
+      "status": 401,
+      "error_code": "SESSION_REQUIRED",
+      "correlation_id": "7b20ad03-e187-4f89-bdf7-f01b0710b17f",
+      "expected_status": 401,
+      "expected_error_code": "SESSION_REQUIRED",
+      "passed": true
+    }
+  ],
+  "graphql": [
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "590fa83c-9fc6-4b8f-a241-dd27ef0ef812",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0012-1",
+                "title": "Introducción a las ciencias · tomo 2",
+                "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6"
+              }
+            ],
+            "assessment": {
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-L first=20",
+      "http_status": 200,
+      "correlation_id": "8500c55d-644f-4d28-a1a9-38dad7ee366c",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": []
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-L first=21",
+      "http_status": 200,
+      "correlation_id": "29e3a5be-ff23-40e8-ac7a-fd2e5f92e919",
+      "account": null,
+      "errors": [
+        {
+          "code": "PAGINATION",
+          "path": [
+            "account"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-L complexity above 100",
+      "http_status": 200,
+      "correlation_id": "8e49bf4b-2e48-49ef-9cfc-3e3a0f1092a6",
+      "errors": [
+        {
+          "code": "",
+          "path": []
+        }
+      ],
+      "error_count": 1,
+      "data_unavailable": true
+    },
+    {
+      "name": "P03-R reader A queries reader B",
+      "http_status": 200,
+      "correlation_id": "1c537467-3cec-4558-bfa6-ff4fe4a3845e",
+      "account": null,
+      "errors": [
+        {
+          "code": "RESOURCE_FORBIDDEN",
+          "path": [
+            "account"
+          ]
+        }
+      ],
+      "problem": null,
+      "reader_b_data_absent": true
+    },
+    {
+      "name": "P03-L Payments unavailable",
+      "http_status": 200,
+      "correlation_id": "cf39f2d3-b6a3-40c2-b4b2-28e1050ce6f7",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0012-1",
+                "title": "Introducción a las ciencias · tomo 2",
+                "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6"
+              }
+            ],
+            "assessment": null
+          }
+        ]
+      },
+      "errors": [
+        {
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "path": [
+            "account",
+            "loans",
+            0,
+            "assessment"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "2c07b46e-26ee-4ed4-9b7a-4d2a64814b2a",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0012-1",
+                "title": "Introducción a las ciencias · tomo 2",
+                "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6"
+              }
+            ],
+            "assessment": null
+          }
+        ]
+      },
+      "errors": [
+        {
+          "code": "DEPENDENCY_UNAVAILABLE",
+          "path": [
+            "account",
+            "loans",
+            0,
+            "assessment"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "name": "P03-L Payments restored",
+      "http_status": 200,
+      "correlation_id": "6248f4a3-86e6-4063-bd26-ecac464fc03d",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0012-1",
+                "title": "Introducción a las ciencias · tomo 2",
+                "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6"
+              }
+            ],
+            "assessment": {
+              "loanId": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    },
+    {
+      "name": "P03-A React Mi cuenta GraphQL",
+      "http_status": 200,
+      "correlation_id": "6b0be56f-bd69-441a-a3e6-764624a34d81",
+      "account": {
+        "reader_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+        "total_loans": 1,
+        "loans": [
+          {
+            "id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+            "mode": "HOME",
+            "state": "ACTIVE",
+            "items": [
+              {
+                "copy_id": "BEC-0012-1",
+                "title": "Introducción a las ciencias · tomo 2",
+                "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6"
+              }
+            ],
+            "assessment": {
+              "amount": 0,
+              "currency": "CLP",
+              "state": "EXEMPT"
+            }
+          }
+        ]
+      },
+      "errors": [],
+      "problem": null
+    }
+  ],
+  "traces": [
+    {
+      "correlation_id": "74fbc847-d22a-43c2-a527-f0bb0e19c3d4",
+      "services": [
+        "gateway"
+      ],
+      "events": [
+        {
+          "service": "gateway",
+          "method": "GET",
+          "status": 502,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "d916b4c8-2f4d-4155-82a3-e2795a8de3e3",
+      "services": [
+        "gateway",
+        "inventory"
+      ],
+      "events": [
+        {
+          "service": "gateway",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "590fa83c-9fc6-4b8f-a241-dd27ef0ef812",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "inventory",
+        "orders",
+        "payments"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "payments",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "8500c55d-644f-4d28-a1a9-38dad7ee366c",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "orders"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "29e3a5be-ff23-40e8-ac7a-fd2e5f92e919",
+      "services": [
+        "auth",
+        "graphql"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "cf39f2d3-b6a3-40c2-b4b2-28e1050ce6f7",
+      "services": [
+        "auth",
+        "clients",
+        "graphql",
+        "inventory",
+        "orders"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    },
+    {
+      "correlation_id": "6248f4a3-86e6-4063-bd26-ecac464fc03d",
+      "services": [
+        "auth",
+        "clients",
+        "gateway",
+        "graphql",
+        "inventory",
+        "orders",
+        "payments"
+      ],
+      "events": [
+        {
+          "service": "auth",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "clients",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "gateway",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "graphql",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "inventory",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "orders",
+          "method": "GET",
+          "status": 200,
+          "event": ""
+        },
+        {
+          "service": "payments",
+          "method": "POST",
+          "status": 200,
+          "event": ""
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-catalog-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-inventory-outage-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-inventory-outage-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-inventory-recovery-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-request-dialog-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-request-account-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-request-account-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-account-1440x900.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-account-390x844.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-payments-outage.png",
+    "evidencias/p02-p03/RUN-E3-P02P03-23/RUN-E3-P02P03-23-payments-recovery.png"
+  ],
+  "secret_manager_probes": [
+    {
+      "scope": "auth",
+      "status": 200,
+      "correlation_id": "e272767b-a32f-4905-8115-2b4179887a45",
+      "field_names": [
+        "biometricKey",
+        "dataKey",
+        "dbPassword",
+        "dbUrl",
+        "dbUser",
+        "inbound",
+        "initialAccounts",
+        "outbound"
+      ],
+      "error_code": null,
+      "trace": {
+        "correlation_id": "e272767b-a32f-4905-8115-2b4179887a45",
+        "services": [
+          "secrets"
+        ],
+        "events": [
+          {
+            "service": "secrets",
+            "method": "GET",
+            "status": 200,
+            "event": ""
+          }
+        ]
+      }
+    },
+    {
+      "scope": "auth",
+      "status": 403,
+      "correlation_id": "25b35bfe-edfc-49cc-8f4e-43ac57731976",
+      "field_names": [],
+      "error_code": "SECRET_SCOPE",
+      "trace": {
+        "correlation_id": "25b35bfe-edfc-49cc-8f4e-43ac57731976",
+        "services": [
+          "secrets"
+        ],
+        "events": [
+          {
+            "service": "secrets",
+            "method": "GET",
+            "status": 403,
+            "event": ""
+          }
+        ]
+      }
+    }
+  ],
+  "fixtures": {
+    "reader_a_id": "r-5ab46e23-6d9c-4761-b458-139233250d16",
+    "reader_b_id": "r-50d40b5b-fed3-4c00-8087-b9704e82dba6",
+    "document_title": "Introducción a las ciencias · tomo 2",
+    "document_id": "d-24d4fe87-881c-4397-83fb-71306e91b0c6",
+    "available_copy_ids": [
+      "BEC-0012-1",
+      "BEC-0012-2"
+    ],
+    "copy_id": "BEC-0012-1",
+    "negative_test_copy_id": "BEC-0012-2",
+    "request_id": "q-e02ad88c-73c0-4e00-9486-8aaf2eea7e94",
+    "loan_id": "l-e02ad88c-73c0-4e00-9486-8aaf2eea7e94"
+  },
+  "javascript_errors": [],
+  "result": "PASSED",
+  "service_log_summary": {},
+  "docker_cleanup": {
+    "labeled_containers_found": 12,
+    "network_removed": true,
+    "network_error": null
+  },
+  "cleanup": "Vite and temporary services stopped; labeled containers and the private H2 bridge network removed; synthetic H2 runtime, data and credentials removed; Oracle not used."
+}

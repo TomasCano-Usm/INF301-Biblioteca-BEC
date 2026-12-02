@@ -1,0 +1,137 @@
+# Evaluación 3 — integración y validación
+
+Expediente de trabajo para la Evaluación de Unidad 3. La estructura de la aplicación y el backend existentes se conserva; se registra el cambio puntual de resiliencia en `src/Account.tsx`, junto con inventario, protocolos, pruebas y evidencias de esta evaluación.
+
+## Estado al iniciar
+
+- La línea base y sus límites están en [`linea-base.md`](linea-base.md).
+- El inventario y su matriz de trazabilidad están en [`inventario-flujos.csv`](inventario-flujos.csv) y [`matriz-final.csv`](matriz-final.csv); `estado_al_inicio_e3` conserva el registro histórico.
+- Los tres recorridos críticos y sus criterios están en [`protocolos.md`](protocolos.md).
+- Los resultados se registran en [`ejecuciones.csv`](ejecuciones.csv); las limitaciones e incidencias en [`incidencias.csv`](incidencias.csv).
+- El cierre, las métricas con denominador y los límites están en [`informe-final.md`](informe-final.md); evidencias y cambios se indexan en [`indice-evidencias.md`](indice-evidencias.md) y [`bitacora-integracion.csv`](bitacora-integracion.csv).
+- Las pruebas contra el Oracle compartido se limitan a GET de lectura. Los flujos mutantes se ejecutan en H2 desechable o, para el único smoke complementario ORA-WRITE, en una instancia Oracle aislada y descartable.
+
+## Recorridos críticos seleccionados
+
+1. **F03 — catálogo público:** lectura real desde React mediante API Gateway e Inventory.
+2. **F08 — solicitud HOME:** escritura persistente en Orders, con disponibilidad de Inventory, sesión autorizada e idempotencia.
+3. **F17 — Mi cuenta:** acceso protegido y agregación GraphQL de Clients, Orders, Inventory y Payments.
+
+Estos recorridos cubren lectura, persistencia, autorización y los cuatro subsistemas. Las pruebas mutantes E3 se ejecutan en laboratorios desechables; el Oracle compartido solo recibió GET. Se realizó además un smoke de escritura API en Oracle aislado, documentado como evidencia acotada y no como aceptación completa.
+
+## Prueba de catálogo de solo lectura
+
+El script [`scripts/test_catalog_readonly.py`](scripts/test_catalog_readonly.py) comprueba que la pantalla de React recibe el catálogo por API, que muestra títulos presentes en la respuesta y que no desborda el viewport en escritorio y móvil. Produce JSON y capturas bajo `evidencias/`.
+
+Requisitos: Node/pnpm del proyecto, certificados del runtime Oracle configurado para Vite, y Playwright Python con Chromium. En WSL, las dependencias Python y Chromium se instalan fuera del repositorio:
+
+```bash
+cd "WWW/Biblioteca en React"
+python3 -m pip install --target /tmp/opencode/bec-e3-python \
+  -r scripts/requirements-test.txt
+PYTHONPATH=/tmp/opencode/bec-e3-python \
+  python3 -m playwright install chromium
+```
+
+Inicia el frontend en una terminal:
+
+```bash
+BEC_RUNTIME="$HOME/.local/share/bec/oracle" \
+BEC_BACKEND_URL="https://localhost:8443" \
+corepack pnpm@10.34.3 dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+En otra terminal ejecuta la prueba:
+
+```bash
+cd "WWW/Biblioteca en React"
+PYTHONPATH=/tmp/opencode/bec-e3-python \
+python3 evaluacion-3/scripts/test_catalog_readonly.py \
+  --url https://localhost:5173 \
+  --output evaluacion-3/evidencias
+```
+
+La prueba ignora el certificado HTTPS del frontend local del navegador, pero Vite valida la CA del backend para el proxy. No desactives esa validación en la configuración de la aplicación. Las capturas, el JSON por ejecución y los identificadores de correlación HTTP (si el servidor los devuelve) permiten revisar la evidencia.
+
+## Resultados registrados — 2026-11-30
+
+- **P01-A:** dos RUN independientes aprobados en 1440×900 y 390×844; los diez títulos visibles coinciden con los diez elementos recibidos por React, sin overflow ni errores JavaScript.
+- **P01-L:** en el segundo RUN, `size=20` devolvió HTTP 200 y `size=21` HTTP 400 `PAGINATION`; son solicitudes GET de solo lectura.
+- **H2 desechable — RUN inicial:** 25/25 comprobaciones de `test_ui.py` aprobadas. `RUN-E3-H2-01` conservó una falla del arnés en el reenvío: el POST respondió 200 pero no aparecieron las dos tarjetas antes del límite; los casos posteriores no se ejecutaron. Se conserva como resultado fallido original.
+- **P05 — diagnóstico y repetición:** `RUN-E3-H2-03` y `RUN-E3-H2-04` aprobaron el alta sintética, llegada del correo inicial antes del reenvío, dos mensajes, rechazo del token anterior y aceptación del renovado. En `evidencias/h2/RUN-E3-H2-04-mailbox-1440x900.png` los tokens están redactados. La captura provisional de H2-03 se retiró porque mostraba tokens; su JSON saneado se conserva.
+- **H2 desechable — RUN-E3-H2-05:** pasaron 25/25 comprobaciones UI y 16/16 grupos de recorridos. Se completaron activación y login, solicitud HOME, entrega, comprobante, devolución, control de salida y morosidad en los cuatro tamaños definidos por la suite. La suite ahora espera el primer correo antes del reenvío y redacta los tokens antes de capturar.
+- El resultado de H2-05 confirma recorridos/subpasos, pero **no cierra CA02 ni CA03**: faltan persistencia de la solicitud tras sesión nueva y replay/conflicto de idempotencia; también titularidad cruzada, cobertura demostrable de los cuatro servicios GraphQL, límites y recuperación ante dependencia caída. P01-R sigue pendiente.
+- Cada runner H2 eliminó runtime, datos y credenciales sintéticos al terminar. Ninguna mutación se dirigió a Oracle.
+
+Los casos completos, subpasos, fallas y pendientes están en [`ejecuciones.csv`](ejecuciones.csv), con resumen de H2-05 en [`evidencias/h2/RUN-E3-H2-05.json`](evidencias/h2/RUN-E3-H2-05.json). La falla H2-01 no se borra ni se reclasifica; los diagnósticos posteriores muestran que el comportamiento de reenvío funciona cuando la prueba sincroniza primero el correo inicial.
+
+## Resultados y revalidación — 2026-12-01
+
+Los resultados de esta sección superseden los estados provisionales del 30-11 y de la primera actualización del 01-12. Las pruebas finales identifican el frontend por SHA256 `30f4695f97f618f5eb41aa22047e668618780b2c16f77eb7a7b6d302126a1965`; backend compilado desde `git archive HEAD` (`5e86d46`). Sigue siendo un árbol de trabajo no congelado.
+
+- **P01-A y P01-L, Oracle solo lectura:** `RUN-E3-P01-04`, `-05` y `-06` aprobaron 11/11 checks cada uno en Chromium 1440×900 y 390×844. React muestra 10 títulos de la página que coinciden con la respuesta real, total API 12, sin overflow ni errores JavaScript. En los tres runs `size=20` devolvió 12/12 y `size=21` HTTP 400 `PAGINATION`. No se mutó Oracle.
+- **P01-R, fallo y recuperación de Inventory:** aprobada en tres laboratorios H2 independientes, `RUN-E3-P02P03-20`, `-21` y `-22`: caída controlada devuelve 502 `DEPENDENCY_UNAVAILABLE`, no conserva resultados viejos y el reintento restaura catálogo 12/12; el estado de error es usable en móvil.
+- **P02, solicitud HOME:** aprobada en `RUN-E3-P02P03-20/-21/-22`. React crea una solicitud HTTP 201 con clave de idempotencia; replay conserva el ID, cambio de payload con la misma clave se rechaza con `IDEMPOTENCY_CONFLICT`, queda una sola fila y el ejemplar `HELD`. La solicitud sobrevive un nuevo login. Sin sesión/token revocado se rechazan; el rol bibliotecario recibe 403 y no altera solicitud ni inventario.
+- **P03, GraphQL de Mi cuenta:** aprobada en tres runs H2 para los criterios ejecutables: agregación Clients/Orders/Inventory/Payments con trazas, titularidad y falta de sesión, `first=20/21`, complejidad >100, error parcial por caída de Payments y recuperación. Se corrigió `src/Account.tsx`: ahora conserva los campos GraphQL disponibles, marca la política fallida como no disponible y ofrece reintento. La UI parcial y su recuperación aprobaron en los tres runs. No se forzó una consulta por encima de depth 6: el esquema acíclico no tiene una selección válida que lo exceda.
+- Cada run `RUN-E3-P02P03-20`, `-21` y `-22` pasó 49/49 comprobaciones sobre una base H2 sintética recién sembrada (12 títulos/24 copias/2 lectores), con Chromium desktop/móvil y cero errores JavaScript. El launcher versionado fue utilizado en RUN22. Los servicios, datos y credenciales H2 se eliminaron. H2 no sustituye aceptación sobre Oracle.
+- `RUN-E3-P02P03-19` se conserva como error de arnés: 47 comprobaciones previas pasaron, luego una aserción esperaba `EXEMPT` literalmente mientras la interfaz muestra la traducción `Sin cobro`. No se clasifica como defecto ni se sobrescribe.
+- La recuperación del contenedor Oracle existente se hizo con `docker start`; se conservó el volumen `bec-caso16_oracle-data`, sin Compose ni operaciones destructivas. Quedó `healthy`, API health/catálogo y React vía Vite devolvieron HTTP 200, catálogo total 12. La causa del exit 255 original sigue desconocida; `OOMKilled=false`. Todas las pruebas contra Oracle fueron GET.
+- Vite existente en `127.0.0.1:5173` quedó activo y respondió `GET /` 200 y `GET /api/catalog?size=1` 200 (total 12). No se detuvo el proceso.
+- `corepack pnpm@10.34.3 typecheck`, `build` y `test:paths` (6/6) pasaron tras el cambio de `Account.tsx`. Los scripts H2 reproducibles, prerequisitos y limitaciones están en `scripts/`.
+
+La aceptación de los tres protocolos críticos está repetida sobre este hash del árbol, pero **la evaluación completa de los 17 flujos sigue teniendo pendientes** detallados en el inventario y en `informe-final.md`: ROOM, CRUD completo y ramas especializadas, vencimiento natural de sesión, aceptación Oracle ORA03–ORA12, adaptadores externos y confirmaciones del equipo. No congelar ni presentar el árbol sucio como una versión final.
+
+## Cuidado del entorno
+
+- No copies credenciales, tokens, cookies, certificados privados ni runtime al expediente.
+- No ejecutes `scripts/test_frontend_workflows.py` ni pruebas de solicitudes contra Oracle compartido: crean, cancelan o entregan datos.
+- Para los casos mutantes, usa el laboratorio H2 temporal de `scripts/test_frontend_local.py`, o una base Oracle aislada restaurable.
+- Cada repetición tiene su propio `RUN`; conserva fallos y bloqueos. No atribuyas evidencia de otra versión a la versión final.
+
+### Reproducir los recorridos H2
+
+El runner de P02/P03 requiere Docker Desktop, Node, Corepack/pnpm, Python 3, OpenSSL, dependencias npm ya instaladas y una imagen Docker Maven/Temurin. Construye el backend desde `git archive HEAD`, crea un runtime H2 sintético en una red bridge privada por RUN y elimina contenedores, red, runtime, datos y credenciales al cerrar. Nunca conecta con Oracle. La imagen queda fijada al digest `maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e` (Temurin 21.0.7, Maven 3.9.9); los wrappers de `mvn`, `keytool` y servicios Java están versionados en [`scripts/`](scripts/). Playwright Python 1.55.0, Chromium 140 y `cryptography` se preparan fuera del árbol de la aplicación:
+
+```bash
+cd "WWW/Biblioteca en React"
+export BEC_E3_PYTHON_TARGET=/tmp/opencode/bec-e3-python
+python3 -m pip install --target "$BEC_E3_PYTHON_TARGET" \
+  -r evaluacion-3/scripts/requirements-harness.txt
+PYTHONPATH="$BEC_E3_PYTHON_TARGET" \
+  python3 -m playwright install chromium
+docker pull maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+evaluacion-3/scripts/run_protocol_h2.sh --run-id RUN-E3-P02P03-28
+```
+
+Usar siempre un RUN ID nunca antes utilizado; el lanzador rechaza directorios de evidencia existentes y verifica Python/Chromium. El ejemplo `RUN-E3-P02P03-28` es el siguiente ID libre al actualizar este informe; vuelva a comprobar que su directorio de evidencia no exista antes de ejecutarlo. Si faltan dependencias JS, instalar las fijadas por el proyecto con `corepack pnpm@10.34.3 install --frozen-lockfile`. El runner usa Docker bridge (no `--network host`, que WSL no alcanza de forma fiable). Cada repetición valida el código frontend presente al ejecutarla; para reproducir exactamente los resultados publicados, conservar y comparar el SHA del frontend registrado en el JSON. La entrega debe identificar un snapshot reproducible y verificar sus instrucciones desde un checkout limpio; la rúbrica exige que un tercero pueda repetirlas, no una constancia firmada de reproducción externa.
+ 
+### Reproducir la suite integrada backend/H2
+
+Desde `WWW/entrega_caso16/`, construir la imagen auxiliar versionada y correr JUnit:
+
+```bash
+docker build \
+  -f "../Biblioteca en React/evaluacion-3/scripts/Dockerfile.maven-h2-tests" \
+  -t bec-e3-maven-h2-tests:local .
+BEC_E3_JAVA_IMAGE=bec-e3-maven-h2-tests:local \
+  "../Biblioteca en React/evaluacion-3/scripts/mvn" -q test
+```
+
+El wrapper usa `docker run --rm`; `SystemTest` crea servicios locales y un runtime H2 sintético temporal, y lo cierra al terminar. Esta suite no conecta con Oracle ni con el Vite de vista previa; el correo usa el adaptador TEST. Es una prueba backend, no reemplaza los protocolos de UI ni el PMR manual. El Dockerfile fija la imagen Maven/Temurin base; los paquetes de sistema se instalan desde los repositorios de la distribución al construir la imagen.
+
+
+## Actualización ampliada — 2026-12-02
+
+Esta actualización supersede el corte del 2026-12-01 sin borrar los RUN históricos. Las ejecuciones se realizaron sobre frontend SHA-256 `30f4695f97f618f5eb41aa22047e668618780b2c16f77eb7a7b6d302126a1965` y backend construido desde `git archive HEAD`; el árbol estaba sucio y no congelado. Los runners usaron H2 descartable y limpiaron servicios, red y runtime; RUN26/27 no usaron Oracle.
+
+- `RUN-E3-P02P03-25` se conserva como intento incompleto: 73/73 checks globales y 18 checks P05 habían pasado, pero un timeout del selector de Morosidad detuvo el arnés antes del fixture. No se modificó H2 después de ese punto; no cuenta como repetición completa.
+- `RUN-E3-P02P03-26` y `-27` aprobaron 90/90 checks cada uno. P05 aprobó 34/34 en cada laboratorio H2 independiente. La solicitud ROOM se creó por UI (HTTP 201), se repitió con la misma clave idempotente y quedó una fila; la entrega produjo préstamo ACTIVE/ROOM y el plazo esperado. Morosidad inicialmente vacía pasó a mostrar el préstamo tras el fixture; la devolución tardía persistió sanción de un día, `readyAt` a 30 minutos, préstamo CLOSED, item RETURNED y ejemplar RESHELVING. Una sesión nueva mostró la sanción y recibió HTTP 409 `READER_SANCTIONED` al solicitar otro ejemplar, sin fila adicional ni cambio de stock. No hubo errores JavaScript.
+- Para inducir el atraso sin esperar tres horas, el helper cambió directamente `dueAt` en las dos bases H2 sintéticas con Orders e Inventory detenidos. `real_clock_waited=false`: P05 no demuestra el vencimiento ROOM por reloj real ni prueba sus fronteras. Por separado, `RUN-E3-SYSTEM-H2-20261202A` y `SystemTest.T11_devolucionSancionYBufferExacto` verificaron reposición `RESHELVING` a +1799 s y `AVAILABLE` exactamente a +1800 s; no se comprobó +1801 s. Identidad y biometría fueron adaptadores sintéticos TEST, no hardware.
+- P01-R suma siete repeticiones completas; P02 HOME y P03 GraphQL, siete cada uno. P01-A/L conservan tres corridas Oracle GET-only. Los nueve escenarios críticos suman **55/55** repeticiones aprobadas. P05 aporta **68/68** checks en dos repeticiones independientes.
+- Los diez RUN completos considerados para el core suman **472/472** checks (292 en los ocho anteriores y 90 en RUN26 y RUN27). RUN25 queda fuera de ese total. El inventario sigue en **2/17** flujos integrales (R03 y R17) y **15 PARCIALES**; P05 es evidencia de un subflujo, no un flujo adicional ni cierre global.
+
+La regla de sanción adoptada explícitamente por el usuario para esta entrega —no provisional— es un día de bloqueo por cada día o fracción de atraso, máximo 30 días. `PoliciesTest` pasó 5/5 y `T_UNIT_03` cubre vencimiento exacto, +1 s y tope30; RUN26/27 añaden un ciclo integrado y persistido de un día en H2. Esto no cierra R16, que permanece PARCIAL por el alcance completo pendiente. El smoke Oracle aislado `RUN-E3-ORACLE-WRITE-20261202C` aprobó 6/6 operaciones de API, pero necesitó workaround TLS temporal y no cierra ORA05/09 ni ORA03–12; I-E3-08 sigue abierta. El Oracle compartido no recibió escrituras ni reinicios.
+
+Siguen pendientes la aceptación Oracle ORA03–12 con el perfil versionado (I-E3-08), fijar el snapshot candidato y repetirlo desde un checkout limpio, el vencimiento ROOM por reloj, el estado posterior a 1800 s en reposición y las ramas funcionales parciales restantes; el TTL natural y las métricas de rendimiento/usabilidad tampoco están demostrados. No se ejecutó todavía una reproducción desde checkout limpio. SMTP real, biometría física y RFID real quedan expresamente fuera del alcance acordado; solo se usan adaptadores TEST/software. Aportes informados: Sebastián Huerta trabajó en Figma y el documento de evidencia de E1; Tomás Cano integró el frontend; Eduardo Rodríguez desarrolló el backend; Miguel Huerta se atribuye el trabajo E3 realizado hasta ahora. La sección se conserva como `[Sección]` hasta que se confirme.
+
+Ver [`informe-final.md`](informe-final.md), [`protocolos.md`](protocolos.md), [`índice de evidencias`](indice-evidencias.md), [matriz](matriz-final.csv) y [ejecuciones](ejecuciones.csv). La suite JUnit H2 suplementaria está en [RUN-E3-SYSTEM-H2-20261202A](evidencias/h2/RUN-E3-SYSTEM-H2-20261202A/RUN-E3-SYSTEM-H2-20261202A.json). Evidencia P05: [intento incompleto RUN25](evidencias/p02-p03/RUN-E3-P02P03-25/RUN-E3-P02P03-25.json), [RUN26](evidencias/p02-p03/RUN-E3-P02P03-26/RUN-E3-P02P03-26.json), [RUN27](evidencias/p02-p03/RUN-E3-P02P03-27/RUN-E3-P02P03-27.json).

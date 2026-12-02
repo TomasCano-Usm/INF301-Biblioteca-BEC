@@ -1,0 +1,269 @@
+{
+  "recorded_at_utc": "2026-11-30T21:30:32.365640+00:00",
+  "profile": "h2",
+  "backend_artifact_sha256": "a078878099f3e49411cb4b42b62a5a1665d01bcdeb5cda5136aa7e975dd51550",
+  "frontend_source_sha256": "7c5d9f083b8a99448e3283e9b815eb42c46b2d7066a99d66468729121fb26de3",
+  "browser": "Chromium / Playwright",
+  "tls": "API y proxy verifican la CA; navegador automatizado acepta la CA local de laboratorio.",
+  "checks": [
+    {
+      "name": "R01 Catálogo anónimo con documentos reales del API",
+      "passed": true
+    },
+    {
+      "name": "R02 Gestión protegida sin sesión",
+      "passed": true
+    },
+    {
+      "name": "R03 Credenciales incorrectas rechazadas por el backend",
+      "passed": true
+    },
+    {
+      "name": "R04 Autenticación real de bibliotecario",
+      "passed": true
+    },
+    {
+      "name": "R05 Multimedia muestra audio/video y formato y exige ambos",
+      "passed": true
+    },
+    {
+      "name": "R06 Alta de libro persistente y ventana de éxito tras HTTP 201",
+      "passed": true
+    },
+    {
+      "name": "R07 Editar carga el documento seleccionado y su stock real",
+      "passed": true
+    },
+    {
+      "name": "R08 Libro a audio digital, descripción guardada y confirmación real",
+      "passed": true
+    },
+    {
+      "name": "R09 Recarga conserva datos; la sesión no se guarda en el navegador",
+      "passed": true
+    },
+    {
+      "name": "R10 Alta de video DVD sin stock y confirmación",
+      "passed": true
+    },
+    {
+      "name": "R11 Los seis filtros combinados usan disponibilidad real",
+      "passed": true
+    },
+    {
+      "name": "R12 Filtro sin disponibilidad distingue documento sin ejemplares",
+      "passed": true
+    },
+    {
+      "name": "R13 Filtro por tipo de documento",
+      "passed": true
+    },
+    {
+      "name": "R14 Filtro individual: Título",
+      "passed": true
+    },
+    {
+      "name": "R14 Filtro individual: Autor",
+      "passed": true
+    },
+    {
+      "name": "R14 Filtro individual: Editorial",
+      "passed": true
+    },
+    {
+      "name": "R14 Filtro individual: Subcategoría",
+      "passed": true
+    },
+    {
+      "name": "R15 Cancelar eliminación no envía DELETE ni cambia datos",
+      "passed": true
+    },
+    {
+      "name": "R16 Escape cancela la confirmación",
+      "passed": true
+    },
+    {
+      "name": "R17 Confirmar elimina de colección y muestra éxito después del backend",
+      "passed": true
+    },
+    {
+      "name": "R18 Edición rechazada hace rollback y nunca muestra éxito",
+      "passed": true
+    },
+    {
+      "name": "R19 Eliminación en uso rechazada sin confirmación falsa",
+      "passed": true
+    },
+    {
+      "name": "R20 Formulario y filtros a 390 px sin desbordamiento de página",
+      "passed": true
+    },
+    {
+      "name": "R21 Ningún token persistido en localStorage o sessionStorage",
+      "passed": true
+    },
+    {
+      "name": "R22 Sin errores JavaScript",
+      "passed": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/catalog/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/documents/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/documents",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog/d-af8ebd4c-5bc5-43bd-ae14-5c62c0212361",
+      "status": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/documents/d-af8ebd4c-5bc5-43bd-ae14-5c62c0212361",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/documents/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/documents/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/catalog/d-5547a8da-6987-42a8-92fd-de25cfa668cc",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/catalog",
+      "status": 200
+    }
+  ],
+  "javascript_errors": [],
+  "passed": true
+}
