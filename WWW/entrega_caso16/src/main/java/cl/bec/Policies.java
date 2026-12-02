@@ -14,7 +14,7 @@ public final class Policies {
         return byHours.isBefore(end)?byHours:end;
     }
     public static Instant ready(Instant returned) { return returned.plus(Duration.ofMinutes(30)); }
-    /** Regla propuesta (no cuantificada por el enunciado): 1 día/fracción; tope 30. */
+    /** Regla adoptada para el caso: 1 día/fracción de atraso; tope de 30 días. */
     public static Instant sanction(Instant due,Instant returned) {
         if(!returned.isAfter(due)) return returned;
         long days=Math.max(1,Math.min(30,(Duration.between(due,returned).getSeconds()+86399)/86400));

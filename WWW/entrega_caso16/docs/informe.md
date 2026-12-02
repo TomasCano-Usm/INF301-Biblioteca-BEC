@@ -4,8 +4,8 @@
 
 **Asignatura:** [completar]  
 **Docente:** [completar]  
-**Integrantes y sección:** [completar; no fueron proporcionados]  
-**Versión:** 1.0.0 · **Fecha de generación:** 19-11-2026 (UTC)
+**Integrantes y sección:** [Sección]. Sebastián Huerta realizó el trabajo de Figma y el documento de evidencia de Evaluación 1; Tomás Cano integró el frontend; Eduardo Rodríguez desarrolló el backend; Miguel Huerta realizó los cambios de Evaluación 3 documentados en este expediente. No se asignan porcentajes de contribución.  
+**Versión:** 1.0.0 · **Fecha de generación:** 02-12-2026 (UTC)
 
 **Base documental:** `Tarea_parte_Backend.pdf`, `Caso16.docx` y `material_clases/`. Se respeta el caso de Biblioteca Municipal de Estación Central. El documento se llama Caso16, aunque un párrafo interno menciona “Caso 11”; se conserva Caso 16 como identificador de la entrega.
 
@@ -15,14 +15,14 @@ Se implementó una aplicación web nueva, no una ampliación de un frontend reci
 
 | Entregable o condición | Estado y evidencia |
 |---|---|
-| Backend y seguridad | **23 pruebas aprobadas**, cero fallas/errores/omitidas; `evidencias/pruebas_backend.json` y `junit-limpio.xml` |
-| Frontend real | **13 comprobaciones aprobadas**, cero errores JavaScript; `evidencias/interfaz.json`, capturas P01–P10 |
-| Carga | Seis escenarios REST/GraphQL HTTPS medidos; `evidencias/carga.json`, módulo 9 |
-| Oracle obligatorio | Código JDBC, migraciones, procedimientos y despliegue TCPS **preparados, NO EJECUTADOS**; Docker no disponible en este WSL |
+| Backend y seguridad | **26 pruebas aprobadas**, cero fallas/errores/omitidas; artefacto SHA-256 `7f4249d629ba814e10378a024f354a5cd807f9dad338b49c16f0123b1a54f49f`; `evidencias/pruebas_backend.json` y `junit-limpio.xml` |
+| Frontend real | **13 comprobaciones aprobadas**, cero errores JavaScript; artefacto SHA-256 `a3a5ad695a0c594a3ca3ba52d82ac52a2d2813cb788a89ebb323069e465dbd6e`; `evidencias/interfaz.json`, capturas P01–P10 |
+| Carga | Seis escenarios REST/GraphQL HTTPS medidos; artefacto SHA-256 `a3a5ad695a0c594a3ca3ba52d82ac52a2d2813cb788a89ebb323069e465dbd6e`; `evidencias/carga.json`, módulo 9 |
+| Oracle obligatorio | Se ejecutó un smoke de escritura API 6/6 en un Oracle aislado y descartable; el perfil Oracle versionado necesitó un workaround temporal de listener y la aceptación ORA03–ORA12 sigue incompleta. El Oracle compartido no recibió writes. Evidencia `../Biblioteca en React/evaluacion-3/evidencias/oracle-write/RUN-E3-ORACLE-WRITE-20261202C.json` |
 | Correo y dispositivos | API de correo TEST y verificación de muestra/antirrobo software; **sin envío Internet, SDK biométrico ni RFID físico** |
 | Usabilidad institucional | Responsive verificado; aprendizaje <4 h y error humano <1 % **pendientes de estudio con personas** |
 
-El cumplimiento es una **demostración académica probada en H2 en archivo**, no una certificación completa del caso en Oracle ni una autorización de producción. Los anexos forman parte de la entrega; no se reemplazan pruebas pendientes por afirmaciones.
+El cumplimiento es una **demostración académica probada principalmente en H2**, con un smoke acotado de escritura API en un Oracle aislado. No constituye aceptación completa ORA01–ORA12 ni autorización de producción. El smoke usó un artefacto identificado pero no vinculado a HEAD y requirió un ajuste temporal de listener; el perfil versionado y la aceptación Oracle reproducible siguen pendientes. Los anexos forman parte de la entrega; no se reemplazan pruebas pendientes por afirmaciones.
 
 ### Índice de lectura y fuentes editables
 
@@ -454,8 +454,8 @@ REST consulta catálogo y GraphQL consulta una cuenta con cuatro fuentes: **no s
 |---|---|---|
 | ADR-001 Analítica | No crear servicio analítico independiente | RF13/14 son operación; revisar ante dashboards municipales aprobados, historia >100000 hechos, consultas agregadas >1 s o minería/análisis anonimizado requerido |
 | ADR-002 gRPC | No implementar ahora | Mensajes pequeños, sin streaming, baseline funcional; revisar ante >100 RPC/s en una arista, mensajes >256 KiB, streaming o perfil que atribuya >30 % a serialización |
-| ADR-003 Oracle | Oracle obligatorio sigue pendiente de aceptación | H2 demuestra comportamiento pero no reemplaza Oracle; ejecutar ORA01–12 y registrar evidencia propia |
-| ADR-004 Pagos/reglas | Gratuidad real, no multas; políticas temporales explícitas | El caso sanciona en tiempo; cualquier cobro es incompatible; validar reglas propuestas con dirección |
+| ADR-003 Oracle | Aceptación Oracle parcial; smoke API aislado ejecutado | H2 no reemplaza Oracle; el smoke aislado no cierra ORA03–12. Reconciliar el listener del perfil versionado (I-E3-08), completar protocolo y registrar evidencia propia |
+| ADR-004 Pagos/reglas | Gratuidad real, no multas; regla de sanción temporal adoptada para esta entrega | El usuario definió la regla no provisional: un día por día o fracción, máximo 30; `T_UNIT_03` cubre la fórmula y P05 más `SystemTest.T11` prueban ciclos H2 integrados. R16 se mantiene PARCIAL y no se infiere aceptación Oracle. |
 
 Optimizar primero escaneos/paginación de copias, cerrojo global de escritura y round-trips. Un eventual spike gRPC debe comparar **la misma operación/dataset**, con TLS, concurrencia, errores, CPU/RSS y plazos equivalentes; no se declara superioridad de un protocolo no implementado. Sin requerimiento analítico no se fabrica un pipeline big data.
 
@@ -485,7 +485,8 @@ Oracle: V001 crea repositorio/índices/versión; V002 inventory libera copias/ho
 
 **Reglas dadas por el caso:** disponibilidad solo 30 min después de devolver; sala vence el mismo día; recibo HOME por documento; lector inactivo o sancionado no solicita; salida autorizada únicamente con HOME confirmado.
 
-**Reglas propuestas donde el caso no fija números:** hold 20 min, máximo cinco copias, horizonte reserva 90 días, HOME 1–30 días y ROOM 1–8 horas configurables por documento, con límite sala 23:59:59.999999999 local. Sanción: un día de bloqueo por día/fracción de atraso, tope 30; se toma máxima fecha, no suma automática. Deben aprobarse con la biblioteca; no se presentan como texto original del caso.
+**Reglas numéricas configurables propuestas para esta implementación donde el caso no fija números:** hold 20 min, máximo cinco copias, horizonte reserva 90 días, HOME 1–30 días y ROOM 1–8 horas configurables por documento, con límite sala 23:59:59.999999999 local. No se atribuyen estas decisiones al usuario como reglas adoptadas.  
+**Regla de sanción temporal adoptada explícitamente por el usuario para esta entrega, no provisional:** un día de bloqueo por cada día o fracción de atraso, máximo 30 días; se conserva la máxima fecha y no se suman multas. Esta decisión no afirma una aprobación institucional adicional ni que sea texto original del caso. `T_UNIT_03` prueba vencimiento exacto, +1 segundo y el tope; P05 RUN26/27 comprueban una sanción de un día persistida en el ciclo ROOM H2 y `SystemTest.T11` verifica la devolución y la frontera de reposición en H2. R16 sigue PARCIAL: las pruebas no acreditan Oracle ni reloj natural, y faltan criterios asociados.
 
 ## 10.3 Pruebas ejecutadas
 
@@ -500,7 +501,7 @@ Oracle: V001 crea repositorio/índices/versión; V002 inventory libera copias/ho
 | T_UNIT_01–05 | Fronteras de 30 min/plazos/sanción, hash con sal/AES íntegro y sala en último minuto | PASS |
 | UI01–UI13 | Navegador real, solicitud/entrega/recibo, cuenta, reserva/cancelación, devolución, admin y móvil 390 px | PASS |
 
-La evidencia JUnit saneada conserva nombres, duración y resultado, sin propiedades de entorno ni stdout con rutas privadas. El SHA del JAR permite relacionar backend, interfaz y carga con el artefacto distribuido. Las capturas y el recibo usan únicamente datos ficticios; el cuerpo de mensajes de activación se enmascara.
+La evidencia JUnit saneada conserva nombres, duración y resultado, sin propiedades de entorno ni stdout con rutas privadas. Cada conjunto registra su propio SHA-256; si los hashes difieren, sus resultados corresponden a artefactos distintos y no se presentan como una única versión. Las capturas y el recibo usan únicamente datos ficticios; el cuerpo de mensajes de activación se enmascara.
 
 ## 10.4 Trazabilidad RF/CU y condiciones no aprobadas
 
@@ -512,21 +513,21 @@ La evidencia JUnit saneada conserva nombres, duración y resultado, sin propieda
 | RF02/CU02 | P04 | S05-S12 | T04,T05 | PASS |
 | RF03/CU03 | P01 | S05,S06 | T01,UI01 | PASS |
 | RF04/CU04 | P01,P02 | S01,S17 | T02,T05,UI03 | PASS |
-| RF05/CU05 | P05 | S13-S16 | T03,T18 | PARCIAL: datos y verificación TEST; SDK físico pendiente |
-| RF06/CU06 | P02,P05,P10 | S03,S13,S34,S35 | T03,T16,T18,UI10 | PARCIAL: API TEST ejecutada; Internet pendiente |
+| RF05/CU05 | P05 | S13-S16 | T03,T18 | PARCIAL: datos y verificación con adaptador TEST; biometría física fuera del alcance acordado |
+| RF06/CU06 | P02,P05,P10 | S03,S13,S34,S35 | T03,T16,T18,UI10 | PARCIAL: API/mailbox TEST; SMTP real fuera del alcance acordado |
 | RF07/CU07 | P01 | S05,S06 | T01,T10 | PASS |
 | RF08/CU08 | P01,P03 | S17-S19 | T05,T07,T10 | PASS |
 | RF09/CU09 | P01,P03 | S25-S27 | T06,UI07 | PASS |
 | RF10/CU10 | P06 | S15,S18 | T05,T07,UI04 | PASS |
-| RF11/CU11 | P06 | S20,S22 | T07,T10,T_UNIT_02,T_UNIT_05 | PARCIAL: RUN y muestra TEST; SDK físico pendiente |
+| RF11/CU11 | P06 | S20,S22 | T07,T10,T_UNIT_02,T_UNIT_05 | PARCIAL: RUN y muestra TEST; biometría física fuera del alcance acordado |
 | RF12/CU12 | P09 | S23 | T07,UI04 | PASS |
 | RF13/CU13 | P08 | S15,S28 | T10,T11,UI11 | PASS |
-| RF14/CU14 | P08,P10 | S28,S34 | T12,T16 | PARCIAL: outbox/API TEST; Internet pendiente |
-| RF15/CU15 | P07 | S24 | T11,T14,T_UNIT_01,UI09 | PASS |
-| RF16/CU16 | P01,P03,P07 | S17,S24,S25,S29-S31 | T09,T11,T12,T_UNIT_03,UI06 | PASS: fórmula propuesta requiere aprobación de negocio |
-| RNF-ANTIRROBO | P07 | S33 | T07,T10,UI08 | PARCIAL: decisión software; RFID físico pendiente |
+| RF14/CU14 | P08,P10 | S28,S34 | T12,T16 | PARCIAL: outbox/API TEST; SMTP real fuera del alcance acordado |
+| RF15/CU15 | P07 | S24 | T11,T14,T_UNIT_01,UI09 | PARCIAL: H2 comprueba RESHELVING a +1799 s y AVAILABLE a +1800 s; falta comprobar +1801 s |
+| RF16/CU16 | P01,P03,P07 | S17,S24,S25,S29-S31 | T09,T11,T12,T_UNIT_03,UI06 | PARCIAL: T_UNIT_03 cubre regla/tope y P05 demuestra sanción de un día persistida en H2; reloj natural, Oracle y criterios restantes no quedan acreditados |
+| RNF-ANTIRROBO | P07 | S33 | T07,T10,UI08 | PARCIAL: control de salida software-only; RFID físico fuera del alcance acordado |
 | RNF-WEB-POO | P01-P10 | S01-S35 | JUnit,UI01-UI13 | PASS |
-| RNF-ORACLE-SP | P01-P10 | Todos persistentes | ORA01-ORA12 | PENDIENTE: preparado, no ejecutado |
+| RNF-ORACLE-SP | P01-P10 | Todos persistentes | ORA01-ORA12; ORA-WRITE-01 | PARCIAL: smoke API 6/6 en Oracle descartable; ORA03-ORA12 pendientes y perfil versionado no reproducible sin workaround |
 | RNF-WS | P02,P03,P06,P10 | S03,S20,S32,S34 | T07,T08,T13-T16 | PASS local; proveedor real pendiente |
 | RNF-SEGURIDAD | P01-P10 | S01-S35 | T01-T03,T08-T09,T15,T17-T18 | PASS |
 | RNF-RESPONSIVE | P01-P10 | Frontend | UI01-UI13,UI12 390px | PASS técnico; estudio de tareas pendiente |
@@ -537,7 +538,7 @@ La evidencia JUnit saneada conserva nombres, duración y resultado, sin propieda
 | M09-SPIKE | P01,P03 | S05,S32 | 6 escenarios de carga | MEDIDO H2; no gRPC implementado ni comparación equivalente |
 | M10-RED-DOCKER | Despliegue | Compose | ORA10 | PENDIENTE: configuración no ejecutada |
 
-**Aprobación técnica local no equivale a aceptación total:** Oracle/TCPS/PLSQL/red Docker, envío real de email, reconocimiento biométrico, antirrobo físico, política legal de datos, estudio de aprendizaje/error humano y operación de producción están pendientes. No se ofrecen identidades administrativas, pagos o CRUD de historia que el caso no solicita.
+**Aprobación técnica local no equivale a aceptación total:** un smoke API de escritura en Oracle aislado pasó, pero la aceptación Oracle/TCPS/PLSQL/red Docker completa y su arranque reproducible desde el perfil versionado siguen pendientes. El envío real de email, reconocimiento biométrico físico y antirrobo RFID físico quedan fuera del alcance acordado; las pruebas usan adaptadores TEST y control software-only. Política legal de datos, estudio de aprendizaje/error humano y operación de producción tampoco se acreditan en esta entrega. No se ofrecen identidades administrativas, pagos o CRUD de historia que el caso no solicita.
 
 ## 10.5 Reproducción y operación
 
@@ -551,7 +552,7 @@ El README contiene comandos de compilación, generación de secretos, arranque, 
 
 ## Conclusión
 
-La entrega demuestra los flujos de circulación y la seguridad exigida mediante una implementación reproducible y evidencia ejecutada, sin convertir sanciones temporales en multas. Las decisiones de no añadir analítica/gRPC se sustentan en alcance y spike real, con señales de revisión. El paso obligatorio restante para aceptar íntegramente el caso es ejecutar Oracle y las integraciones institucionales, conservando las limitaciones explícitas.
+La entrega demuestra flujos de circulación y seguridad mediante una implementación y evidencia ejecutada, sin convertir sanciones temporales en multas. La regla de bloqueo por atraso está adoptada para esta entrega; las pruebas H2 unitarias e integradas aportan evidencia, pero R16 permanece PARCIAL. Se ejecutó un smoke de escritura API en Oracle descartable; el stack compartido no se modificó y la prueba no cierra la aceptación Oracle. El trabajo restante es reproducir el perfil versionado y completar ORA03–ORA12. Las integraciones reales de email, biometría y RFID quedan fuera del alcance acordado; se conservan las demás limitaciones explícitas.
 
 ## Referencias utilizadas
 

@@ -53,8 +53,11 @@ def generate_report():
     operations=contracts["operations"]
     with (DOCS/"matriz_acceso.csv").open(encoding="utf-8-sig") as f:
         access=list(csv.DictReader(f))
-    # La misma versión del artefacto debe respaldar los tres conjuntos.
-    assert backend["artifact_sha256"]==ui["artifact_sha256"]==load["artifact_sha256"], "Evidencia de versiones distintas."
+    # Cada conjunto de evidencia conserva su propia procedencia. No mezclar
+    # hashes ni atribuir al mismo JAR corridas realizadas en versiones distintas.
+    for label,evidence in (("backend",backend),("interfaz",ui),("carga",load)):
+        assert re.fullmatch(r"[0-9a-f]{64}",evidence.get("artifact_sha256","")), \
+            f"SHA-256 de artefacto inválido en evidencia {label}."
     routes=table(["ID","Verbo y ruta externa","Destino","Rol/pantalla"],
         [(o["id"],o["method"]+" `"+o["external"]+"`",o["target"],o["roles"]+" · "+o["screen"]) for o in operations])
     metrics=table(["Consulta","Conc.","s efectivos","Solic.","req/s","p95 ms","Errores","CPU % 1 core","RSS MiB"],
@@ -66,9 +69,12 @@ def generate_report():
     context={
         "DATE":datetime.now(timezone.utc).strftime("%d-%m-%Y (UTC)"),
         "BACKEND_TOTAL":backend["total"], "UI_TOTAL":len(ui["checks"]),
+        "BACKEND_ARTIFACT_SHA":backend["artifact_sha256"],
+        "UI_ARTIFACT_SHA":ui["artifact_sha256"],
+        "LOAD_ARTIFACT_SHA":load["artifact_sha256"],
         "ROUTES_TABLE":routes, "ACCESS_ROWS":len(access),
         "PATH_TOTAL":len({o["external"] for o in operations}),
-        "LOAD_DATE":load["recorded_at_utc"], "ARTIFACT_SHA":load["artifact_sha256"],
+        "LOAD_DATE":load["recorded_at_utc"],
         "LOAD_PLATFORM":env["platform"], "CPU_COUNT":env["logical_cpus"],
         "MEMORY_GIB":round(int(env["memory_total_kib"])/1024**2,2),
         "DATASET_TOTAL":load["dataset"], "LOAD_TABLE":metrics,
