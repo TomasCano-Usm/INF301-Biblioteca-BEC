@@ -13,23 +13,33 @@ históricas conservan su perfil; no se convierten en resultados Oracle.
 
 ## Preparación
 
-1. Instalar Docker Engine/Compose compatible, JDK 21, Python y las dependencias del README. Reservar al menos 6 GB para aplicaciones y Oracle.
-2. Detener el laboratorio local si ocupa el puerto 8443. No reutilizar `.runtime` H2.
-3. Ejecutar desde la raíz:
+**Resguardo obligatorio:** en el entorno compartido `bec-caso16`, Oracle está en uso y el Gateway ocupa `127.0.0.1:8443`. No detener, reiniciar, escribir ni reutilizar su volumen/runtime. El wrapper `scripts/deploy.py` usa el nombre de proyecto Compose fijo de `compose.yaml` y no acepta `-p`; un `--runtime` diferente no basta para aislar el volumen ni los contenedores. No usar aquí sus acciones `init`, `up` o `down` para aceptación.
+
+1. Instalar Docker Engine/Compose compatible, JDK 21, `keytool`, Python y dependencias. Reservar al menos 6 GB para una instancia desechable.
+2. Elegir un nombre de proyecto único, un runtime nuevo que no exista y un puerto loopback libre. No detener ningún servicio para liberar puertos. El runtime Oracle crea credenciales, claves, certificados y `01-bec.sql`; nunca reutilizar ni publicar esos archivos.
+3. Ejecutar `setup.py` con `--runtime`, `--base-port`, `--gateway-port`, `--docker --profile oracle`. El `gateway-port` debe coincidir con el puerto de escucha dentro del contenedor y el destino del publish. Si el host no tiene JDK/`keytool`, usar una herramienta efímera sin red con el runtime montado en una ubicación aislada.
+4. Antes de iniciar contenedores, preparar un override Compose temporal que asigne tags de imagen exclusivos a todos los servicios y reemplace (no agregue) el publish fijo del Gateway. Renderizar `docker compose -p "$BEC_ORACLE_PROJECT" -f compose.yaml -f compose.oracle.yaml -f "$BEC_ORACLE_OVERRIDE" config --format json`; comprobar el nombre del proyecto, tags, runtime/bind mounts, volumen, redes internas y puerto. Verificar también que no existan recursos con ese proyecto y que el puerto esté libre. Si algo no coincide, no ejecutar `up`.
+
+Solo después de aprobar esas verificaciones, usar desde `WWW/entrega_caso16/`:
 
 ```bash
-python3 scripts/deploy.py init --profile oracle
-python3 scripts/deploy.py config --profile oracle
-python3 scripts/deploy.py up --profile oracle
-python3 scripts/deploy.py ps --profile oracle
+export BEC_ORACLE_PROJECT='bec-e3-oracle-<identificador-unico>'
+export BEC_RUNTIME='/ruta/nueva-y-aislada/runtime'
+export BEC_ORACLE_OVERRIDE='/ruta/privada/al/override-compose.yaml'
+export BEC_GATEWAY_PORT='19443' # ejemplo: comprobar disponibilidad antes de usarlo
+export BEC_UID="$(id -u)"
+export BEC_GID="$(id -g)"
+python3 scripts/setup.py --runtime "$BEC_RUNTIME" --base-port 9100 \
+  --gateway-port "$BEC_GATEWAY_PORT" --docker --profile oracle
+docker compose -p "$BEC_ORACLE_PROJECT" -f compose.yaml -f compose.oracle.yaml \
+  -f "$BEC_ORACLE_OVERRIDE" config --format json
+docker compose -p "$BEC_ORACLE_PROJECT" -f compose.yaml -f compose.oracle.yaml \
+  -f "$BEC_ORACLE_OVERRIDE" up -d --build
+docker compose -p "$BEC_ORACLE_PROJECT" -f compose.yaml -f compose.oracle.yaml \
+  -f "$BEC_ORACLE_OVERRIDE" ps
 ```
 
-`init` se ejecuta **solo si el runtime no existe**; no repetirlo para recuperar
-el volumen actual. Genera `.runtime-docker-oracle`, secretos por consumidor,
-certificados, wallet PKCS12 y SQL con claves aleatorias. `up` ajusta únicamente
-los archivos **generados para Oracle** al UID 54321. No se necesita introducir
-una contraseña Oracle manual. Véase [recuperación y credenciales](recuperacion_oracle.md).
-No publicar el runtime ni logs iniciales que puedan contener la clave administrativa.
+La configuración debe mostrar únicamente el proyecto, imágenes, volumen/redes y runtime exclusivos. No compartir los tags `bec-caso16:1.0` / `bec-oracle-java:1.0` ni el volumen `oracle-data` prefijado por otro proyecto. Tras `up`, antes de cualquier prueba funcional, inspeccionar labels Compose, IDs, puertos publicados y mounts reales de todos los contenedores. Generar el runtime solo una vez y nunca sobreescribirlo para “recuperar” el volumen. `up`/bootstrap puede crear usuarios y schemas: ejecutarlo únicamente sobre la instancia desechable verificada. No se necesita introducir una contraseña Oracle manual. Véase [recuperación y credenciales](recuperacion_oracle.md). No publicar el runtime ni logs iniciales que puedan contener la clave administrativa.
 
 El bootstrap SQL crea siete usuarios `BEC_AUTH`, `BEC_CLIENTS`, `BEC_INVENTORY`, `BEC_ORDERS`, `BEC_PAYMENTS`, `BEC_NOTIFICATIONS`, `BEC_MAIL`; se conecta como cada propietario antes de crear sus objetos. No otorga `SELECT ANY TABLE`, DBA ni acceso cruzado. Gateway y GraphQL no reciben usuario Oracle ni red de datos.
 
@@ -38,10 +48,10 @@ El bootstrap SQL crea siete usuarios `BEC_AUTH`, `BEC_CLIENTS`, `BEC_INVENTORY`,
 | ID | Prueba a ejecutar | Resultado exigido | Estado actual |
 |---|---|---|---|
 | ORA01 | Versión de imagen/Oracle, `compose ps`, registro de digest y recursos | Imagen descargada, Oracle y diez aplicaciones estables | COMPROBADO: arranque; digest, límites y 11 contenedores en arranque.json. No es un soak de producción |
-| ORA02 | Consultar objetos y errores de compilación | Siete repositorios V001, V002 inventory/orders, procedimientos VALID y sin errores | COMPROBADO: validate.sql y cero errores de compilación |
-| ORA03 | JDBC por TCPS/2484 con CA y DN CN=oracle | Conexión válida; CA incorrecta o DN incorrecto falla | PARCIAL: camino positivo comprobado; CA/DN negativos pendientes |
-| ORA04 | Con credencial BEC_CLIENTS intentar leer BEC_ORDERS.BEC_RECORDS | ORA-00942/ORA-01031; no acceso cruzado | PENDIENTE |
-| ORA05 | Inscripción/activación/login, catálogo y solicitud mediante HTTPS | Persistencia real en esquemas Oracle, validaciones y titularidad intactas | PARCIAL: seed y 25 pruebas React cubren flujos anteriores; smoke aislado adicional probó alta/lectura/archivo documental API, no inscripción ni solicitud; titularidad cruzada y artefacto vinculado a HEAD pendientes |
+| ORA02 | Consultar objetos y errores de compilación | Siete repositorios V001, V002 inventory/orders, procedimientos VALID y sin errores | COMPROBADO: validate.sql y cero errores de compilación; repetido en C aislado con `BEC_SCHEMA_VALIDATION=OK`, cero códigos ORA/PLS/SP2 y cero objetos INVALID ([evidencia C](../evidencias/oracle/oracle-isolated-C-20261202.json)) |
+| ORA03 | JDBC por TCPS/2484 con CA y DN CN=oracle | Conexión válida; CA incorrecta o DN incorrecto falla | PARCIAL: no se ejecutó el cliente JDBC TCPS explícito contra Oracle; los positivos/negativos de CA y hostname fueron contra HTTPS del Gateway y no cuentan para este criterio. JDBC TCPS positivo y negativos CA/DN siguen pendientes |
+| ORA04 | Con credencial BEC_CLIENTS intentar leer BEC_ORDERS.BEC_RECORDS | ORA-00942/ORA-01031; no acceso cruzado | COMPROBADO en C aislado: identidad autenticada BEC_CLIENTS; lectura cruzada rechazada con ORA-00942 ([evidencia C](../evidencias/oracle/oracle-isolated-C-20261202.json)) |
+| ORA05 | Inscripción/activación/login, catálogo y solicitud mediante HTTPS | Persistencia real en esquemas Oracle, validaciones y titularidad intactas | COMPROBADO en C aislado para el flujo API sintético: inscripción válida/inválida, activación por Mail TEST, login, catálogo, solicitud ROOM, lectura de titularidad propia y rechazo cross-owner; no implica aceptación global ni prueba UI/PMR ([evidencia C](../evidencias/oracle/oracle-isolated-C-20261202.json)) |
 | ORA06 | Entrega HOME y ROOM con RUN/muestra TEST, devolución y recibo | Plazos por ítem; HOME autorizado para salida software y ROOM no | PENDIENTE |
 | ORA07 | `bec_tick_inventory` en sandbox con tiempos de frontera | A los 1799 s RESHELVING; a los 1800 s AVAILABLE; sin liberación temprana | PENDIENTE |
 | ORA08 | `bec_tick_orders` repetido en sandbox con préstamo HOME vencido | Una entrada OVERDUE por préstamo/día; outbox leído y correo TEST enviado una vez | PENDIENTE |
@@ -58,15 +68,26 @@ Durante readiness se observaron dos respuestas GET 502 transitorias mientras Inv
 
 El perfil versionado no registró FREEPDB1 con su TLS listener en esta ejecución. Se usaron copias temporales normalizadas a LF y una copia aislada del `tls.sh` del despliegue vigente que añade el registro IPC/`LOCAL_LISTENER`; no se cambió el repositorio para ese workaround. La causa y acción reproducible están en la incidencia E3 I-E3-08. Se retiraron cinco contenedores, tres redes, el volumen `bec-e3-oracle-write-20261202c_oracle-data` y el runtime. El Oracle compartido y su volumen original permanecieron en servicio y no recibieron escrituras ni reinicio; sus comprobaciones posteriores fueron solo GET.
 
+### Ejecución complementaria — candidato Oracle C, 2026-12-02
+
+En el proyecto desechable `bec-e3-oracle-isolated-20261202c` se repitió la validación SQL de solo lectura (ORA02), se comprobó el aislamiento entre esquemas (ORA04) y se ejercitó el flujo sintético de alta, activación, login, catálogo y solicitud por API HTTPS (ORA05). La lectura de `BEC_ORDERS.BEC_RECORDS` como BEC_CLIENTS devolvió el rechazo esperado ORA-00942. El flujo API usó CA y hostname verificados, Mail TEST sin entrega a Internet, dos lectores de seed y doce títulos/24 copias sintéticos; la solicitud ROOM se canceló. No se imprimieron ni conservaron credenciales, tokens, identificadores personales, cuerpos de solicitudes ni logs crudos. El detalle saneado está en [oracle-isolated-C-20261202.json](../evidencias/oracle/oracle-isolated-C-20261202.json).
+
+El Oracle C quedó healthy con su volumen exclusivo; los 11 servicios del candidato permanecieron activos y los proyectos compartidos Oracle/H2 siguieron detenidos. Solo el Gateway publicó `127.0.0.1:19445`; Oracle no publicó puertos. Se registró el SHA-256 del JAR Gateway, pero no un digest de imagen ni vínculo del artefacto a HEAD. Siete contenedores de aplicación tenían 32 reinicios históricos antes de la ejecución; sus contadores no cambiaron durante el flujo, lo que no constituye un soak.
+
+La comprobación HTTPS de CA/hostname, incluidos CA no confiable y hostname incorrecto, fue contra el Gateway y **no acredita ORA03**. Sigue pendiente probar explícitamente JDBC por TCPS/2484 contra Oracle con DN `CN=oracle`, tanto en positivo como con CA/DN incorrectos. Esta evidencia es suplementaria: no incluye UI/Playwright, PMR manual, hardware biométrico/RFID ni SMTP real, no modifica los denominadores core y no cierra la aceptación global. El candidato C permaneció activo con sus datos sintéticos; no se ejecutó cleanup.
+
 ### Inspección SQL de solo lectura
 
-Desde la raíz del backend, abrir una consola local dentro del contenedor; no escribir contraseñas en un historial de comandos. Estas variables deben coincidir con el runtime creado por `deploy.py`:
+Desde la raíz del backend, abrir una consola local dentro del contenedor; no escribir contraseñas en un historial de comandos. Estas variables deben identificar el proyecto/runtime desechable ya verificado:
 
 ```bash
-export BEC_RUNTIME="$PWD/.runtime-docker-oracle"
+export BEC_RUNTIME='/ruta/nueva-y-aislada/runtime'
 export BEC_UID="$(id -u)"
 export BEC_GID="$(id -g)"
-docker compose -f compose.yaml -f compose.oracle.yaml exec oracle sqlplus / as sysdba
+export BEC_ORACLE_PROJECT='bec-e3-oracle-<identificador-unico>'
+export BEC_ORACLE_OVERRIDE='/ruta/privada/al/override-compose.yaml'
+docker compose -p "$BEC_ORACLE_PROJECT" -f compose.yaml -f compose.oracle.yaml \
+  -f "$BEC_ORACLE_OVERRIDE" exec oracle sqlplus / as sysdba
 ```
 
 En SQL*Plus:
@@ -94,7 +115,7 @@ Solo el operador de aceptación usa SYS para inspección. La aplicación nunca l
 Con los servicios sanos, sembrar **solo si ese runtime no tiene seed-state.json**:
 
 ```bash
-python3 scripts/seed.py --runtime .runtime-docker-oracle --titles 12
+python3 scripts/seed.py --runtime "$BEC_RUNTIME" --titles 12
 python3 scripts/verify_oracle.py
 ```
 
@@ -127,10 +148,10 @@ Análogo para `bec_tick_orders` dos veces con el mismo día y préstamo vencido,
 
 ### Puertos, recuperación y cierre
 
-- Solo `127.0.0.1:8443` está publicado. `private` y `data` son redes internas; gateway no está en `data`.
+- En el perfil Compose base del histórico, el Gateway publicaba `127.0.0.1:8443`; una corrida aislada debe usar y documentar su propio puerto loopback validado. `private` y `data` son redes internas; gateway no está en `data`.
 - La BD escucha TCPS/2484 para aplicaciones; el TCP local de inicialización no está publicado al host. Verificar listener, DN y confianza real antes de ORA03.
 - `healthcheck.sh` del contenedor no sustituye la conexión JDBC ni la aceptación de cada servicio.
 - Guardar evidencia saneada: fecha UTC, digest JAR/imagen, versiones, pruebas, estados y conteos. **Eliminar** contraseñas, tokens, foto, huella y SQL de bootstrap antes de adjuntar.
-- Finalizar con `python3 scripts/deploy.py down --profile oracle`. No usar `down -v` ni borrar el volumen para “arreglar” una migración sin respaldo y autorización.
+- Finalizar solo el proyecto desechable previamente identificado con el mismo `docker compose -p "$BEC_ORACLE_PROJECT" ... down`; comprobar de nuevo el project label antes de ejecutarlo. No usar `scripts/deploy.py down`, no añadir `-v` y no borrar volúmenes para “arreglar” una migración sin respaldo y autorización. No ejecutar cleanup contra `bec-caso16` ni otros proyectos activos.
 
 Si falla la wallet, la sintaxis Oracle JSON, la imagen o el arranque, conservar el resultado como fallo y corregirlo/repetirlo: no sustituir silenciosamente Oracle por H2. Al aprobar ORA01–12, actualizar ADR-003 y la matriz de trazabilidad con evidencia nueva.

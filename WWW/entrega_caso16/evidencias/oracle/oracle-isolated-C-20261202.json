@@ -1,0 +1,91 @@
+{
+  "evidence_id": "E3-ORACLE-ISOLATED-C-20261202",
+  "recorded_at_utc": "2026-12-02T23:48:14+00:00",
+  "scope": "Supplemental candidate-only Oracle evidence; excluded from Evaluación 3 core denominators.",
+  "candidate": {
+    "compose_project": "bec-e3-oracle-isolated-20261202c",
+    "runtime_profile": "oracle",
+    "oracle_health": "healthy",
+    "compose_services_running": 11,
+    "oracle_volume": "bec-e3-oracle-isolated-20261202c_oracle-data",
+    "oracle_host_ports_published": false,
+    "gateway_binding": "127.0.0.1:19445",
+    "shared_projects_running": {
+      "bec-caso16": 0,
+      "bec-e3-ui-h2-20261202a": 0
+    },
+    "gateway_jar_sha256": "7af77b6475cfafefea4e2e8e0eebc14cda063c637133169a9bb24f7726e76087",
+    "container_image_digest_recorded": false,
+    "source_head_link_verified": false,
+    "historical_restart_note": "Seven application containers had restart_count 32 before this run; counts did not change during the API run. This is not a production soak."
+  },
+  "checks": [
+    {
+      "id": "ORA02",
+      "result": "PASS_ON_DISPOSABLE_C",
+      "method": "Read-only /opt/bec/validate.sql through SQL*Plus as SYSDBA in the exact candidate Oracle container.",
+      "observed": {
+        "sqlplus_exit_code": 0,
+        "schema_validation_marker": "BEC_SCHEMA_VALIDATION=OK",
+        "oracle_pls_sp2_error_codes": [],
+        "invalid_object_tokens": 0
+      }
+    },
+    {
+      "id": "ORA03",
+      "result": "NOT_CREDITED",
+      "note": "Strict CA/hostname checks, including bad-CA and wrong-host rejection, were exercised against the candidate Gateway HTTPS endpoint. They are not a JDBC TCPS/2484 test of the Oracle listener. Direct JDBC positive and negative CA/DN checks for CN=oracle remain pending."
+    },
+    {
+      "id": "ORA04",
+      "result": "PASS_ON_DISPOSABLE_C",
+      "method": "Authenticated as BEC_CLIENTS, verified SELECT USER FROM DUAL, then attempted read-only SELECT COUNT(*) from BEC_ORDERS.BEC_RECORDS.",
+      "observed": {
+        "authenticated_identity": "BEC_CLIENTS",
+        "cross_owner_result": "ORA-00942",
+        "credential_emitted": false,
+        "data_written": false
+      }
+    },
+    {
+      "id": "ORA05",
+      "result": "PASS_API_FLOW_ON_DISPOSABLE_C",
+      "transport": "HTTPS with candidate CA trust and hostname verification enabled.",
+      "synthetic_fixture": {
+        "seeded_titles": 12,
+        "seeded_copies": 24,
+        "seeded_readers": 2,
+        "new_registration_is_synthetic": true
+      },
+      "observations": [
+        "GET /api/health returned HTTP 200 and UP.",
+        "GET /api/catalog returned HTTP 200 and total 12.",
+        "The admin-only mailbox identified the adapter as TEST_NO_INTERNET_DELIVERY.",
+        "An invalid synthetic enrollment was rejected with HTTP 400 DOCUMENTS_REQUIRED.",
+        "A valid synthetic reader enrollment returned HTTP 201 and INACTIVE.",
+        "Activation through the TEST mailbox returned HTTP 200; no real SMTP was used.",
+        "The synthetic reader logged in and read their own active profile with HTTP 200.",
+        "Reading another reader's profile was rejected with HTTP 403.",
+        "A ROOM request returned HTTP 201, appeared in the reader's own request list with HTTP 200, and was canceled with HTTP 200.",
+        "Sessions were revoked after the checks."
+      ],
+      "limitations": [
+        "API-only; no React/browser/Playwright or manual PMR was performed.",
+        "No physical biometric device, RFID hardware, or real SMTP was tested.",
+        "The request was canceled; the synthetic account and seed remain in disposable candidate C.",
+        "The JAR hash is recorded, but no image digest or source-to-HEAD linkage was captured."
+      ]
+    }
+  ],
+  "isolation_and_exclusions": {
+    "candidate_remained_running": true,
+    "candidate_cleanup_performed": false,
+    "shared_oracle_written_or_restarted": false,
+    "shared_h2_started": false,
+    "vite_started_stopped_or_modified": false,
+    "raw_logs_or_secret_values_recorded": false,
+    "counts_toward_core_denominator": false,
+    "closes_overall_acceptance": false
+  },
+  "reproduction_note": "Sanitized outcome record only; no credential-bearing request bodies, identifiers, tokens, raw HTTP trace, or raw logs are retained. Re-run only in a newly verified disposable candidate with synthetic fixtures and the checks described above."
+}

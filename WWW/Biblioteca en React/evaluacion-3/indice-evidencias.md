@@ -74,6 +74,7 @@ RUN23 y RUN24: 56/56 checks cada uno; P02 móvil 6/6, P04 Secret Manager autoriz
 ## Evidencia complementaria — 2026-12-02
 
 - [Oracle aislado, RUN-E3-ORACLE-WRITE-20261202C](evidencias/oracle-write/RUN-E3-ORACLE-WRITE-20261202C.json): smoke API 6/6 en volumen desechable (crear, leer, verificar persistencia tras reinicio de Inventory, archivar y confirmar 404). No es prueba UI ni aceptación ORA03–12; JAR no se vincula a HEAD. Se archivó el documento y se destruyeron volumen/runtime. El Oracle compartido no recibió escrituras.
+- [Oracle aislado C, E3-ORACLE-ISOLATED-C-20261202](../../entrega_caso16/evidencias/oracle/oracle-isolated-C-20261202.json): ORA02 read-only aprobado, ORA04 denegación cross-schema esperada y flujo API sintético ORA05 por HTTPS con Mail TEST. Evidencia suplementaria, fuera de denominadores core; los checks TLS de Gateway no cuentan como ORA03, que sigue pendiente de JDBC TCPS/2484 positivo y negativos CA/DN. No es UI ni PMR; JAR sin vínculo a HEAD y candidato C permanece activo.
 - [Sanción temporal, RUN-E3-POLICIES-UNIT-20261202A](evidencias/policies/RUN-E3-POLICIES-UNIT-20261202A.json): suite unitaria `PoliciesTest` 5/5; T_UNIT_03 comprueba exacto al vencimiento, +1 segundo y tope 30 días. La decisión de un día por día/fracción de atraso, máximo30, fue adoptada por el usuario para esta entrega, no provisional. La prueba unitaria por sí sola no acredita persistencia; el ciclo E2E temporal se comprobó por separado en H2 en RUN26/27, sin aceptar Oracle. R16 sigue PARCIAL.
 - La escritura Oracle aislada requirió un workaround temporal TLS/listener no versionado; la reproducibilidad del perfil desde el repositorio sigue en I-E3-08.
 
@@ -87,7 +88,14 @@ RUN23 y RUN24: 56/56 checks cada uno; P02 móvil 6/6, P04 Secret Manager autoriz
 RUN26/27 pasaron 34/34 checks P05 por corrida. El fixture adelantó `dueAt` directamente solo en H2 con Orders/Inventory detenidos (`real_clock_waited=false`); por tanto no acredita reloj real/frontera ni aceptación Oracle. La biometría/control de salida fueron adaptadores TEST, no hardware. Los dos RUN limpiaron H2 y no usaron Oracle.
 
 
-## Suite JUnit integrada H2 — RUN-E3-SYSTEM-H2-20261202A
+## Suite JUnit integrada H2 — ejecuciones suplementarias
 
-- [Registro JSON saneado](evidencias/h2/RUN-E3-SYSTEM-H2-20261202A/RUN-E3-SYSTEM-H2-20261202A.json): `PoliciesTest` 5/5 y `SystemTest` 21/21 (26 métodos, cero fallos/errores). Incluye la assertion de T11 a +1799 s y exactamente +1800 s; no comprueba +1801 s.
-- Suite complementaria de backend contra H2 descartable; no se suma a 472/472 checks del core, no usó Oracle ni Vite y no reemplaza la verificación desde checkout limpio o el protocolo manual responsivo.
+- [RUN A — JSON saneado](evidencias/h2/RUN-E3-SYSTEM-H2-20261202A/RUN-E3-SYSTEM-H2-20261202A.json): 26/26; T11 verificó +1799 y +1800 s, pero históricamente no incluyó +1801 s.
+- [RUN B — JSON saneado](evidencias/h2/RUN-E3-SYSTEM-H2-20261202B/RUN-E3-SYSTEM-H2-20261202B.json) y [RUN C — JSON saneado](evidencias/h2/RUN-E3-SYSTEM-H2-20261202C/RUN-E3-SYSTEM-H2-20261202C.json): cada uno aprobó `PoliciesTest` 5/5 y `SystemTest` 21/21; ambos repitieron los estados RESHELVING a +1799 s y AVAILABLE a +1800/+1801 s.
+- Pruebas backend suplementarias contra H2 descartable; no se suman a 472/472 checks del core ni reemplazan la aceptación Oracle, la reproducción desde checkout limpio o el protocolo manual responsivo.
+
+## React UI automatizada H2 — RUN-E3-UI-H2-20261202A
+
+- [Registro JSON saneado](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/RUN-E3-UI-H2-20261202A.json): 16/16 grupos, 101 eventos HTTP (97×200 y 4×201), cero errores JavaScript y viewports 390×844, 768×1024, 1024×768 y 1440×900.
+- Capturas seleccionadas: [reservas](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P03-account-reservations.png), [cuenta GraphQL](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P03-cuenta-graphQL.png), [devolución](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P07-devolucion-salida.png), [morosidad](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P08-morosidad.png), [comprobante](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P09-comprobante.png), [bandeja TEST](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P10-bandeja-test.png), [móvil 390×844](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/responsive-390x844.png) y [escritorio 1440×900](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/responsive-1440x900.png).
+- Evidencia suplementaria de UI con datos sintéticos y Mail TEST; el run no afirma una comprobación independiente de persistencia DB, no es el PMR manual y no se agrega al denominador core ni acredita Oracle.
