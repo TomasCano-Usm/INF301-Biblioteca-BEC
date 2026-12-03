@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-E3-UI-H2-20261202A",
+  "run_type": "Supplementary automated React E2E in isolated H2",
+  "recorded_at_utc": "2026-12-02T18:17:46.240060+00:00",
+  "timestamp_basis": "Timestamp recorded by the test runner; not independently measured as test start or finish.",
+  "provenance": {
+    "git_head": "20deafa6af10e157e811f48aa4218850b9da5252",
+    "working_tree": "dirty; this record applies only to the source hashes listed here; not a clean-checkout run",
+    "frontend_source_manifest_sha256": "0b99a2d7aef8453acfb5ef40264d46a48fe7c0fc8496d5e5ba1f57af1dc85192",
+    "test_script_sha256": "f04161538c99f2b9f911d4459f853198a1a145426410b3409c66cee3548d81e3"
+  },
+  "environment": {
+    "profile": "H2 synthetic data",
+    "backend": "Disposable isolated H2 Compose project; no Oracle endpoint",
+    "browser": "Chromium driven by Playwright",
+    "viewports": [
+      "390x844",
+      "768x1024",
+      "1024x768",
+      "1440x900"
+    ],
+    "mail": "TEST adapter only",
+    "seed_counts": {
+      "titles": 12,
+      "copies": 24,
+      "readers": 2
+    }
+  },
+  "result": {
+    "passed": true,
+    "checks_passed": 16,
+    "http_events": 101,
+    "http_status_counts": {
+      "200": 97,
+      "201": 4
+    },
+    "javascript_errors": 0,
+    "business_data_persistence_asserted": false,
+    "checks": [
+      "P01 anonymous catalog",
+      "P03 account GraphQL",
+      "P01 request idempotency",
+      "P01/P03 reservation and cancellation",
+      "pending request cancellation",
+      "P05 administrator reader signup",
+      "P05 reader lookup and activation resend",
+      "P10 TEST mailbox activation",
+      "P02 login as activated reader",
+      "P06 delivery",
+      "P09 HOME receipt",
+      "P07 software-only exit",
+      "P07 return and readyAt calculation",
+      "P08 administrator overdue view",
+      "responsive viewports: 390x844, 768x1024, 1024x768, 1440x900",
+      "no JavaScript/API Gateway errors"
+    ]
+  },
+  "artifacts": [
+    "P03-account-reservations.png",
+    "P03-cuenta-graphQL.png",
+    "P04-coleccion-390x844.png",
+    "P05-ficha-administrativa.png",
+    "P07-devolucion-salida.png",
+    "P08-morosidad.png",
+    "P09-comprobante.png",
+    "P10-bandeja-test.png",
+    "responsive-1024x768.png",
+    "responsive-1440x900.png",
+    "responsive-390x844.png",
+    "responsive-768x1024.png"
+  ],
+  "scope_and_limits": [
+    "Supplementary single automated UI run; not added to the 472/472 core denominator.",
+    "No independent database-persistence assertion; the test output explicitly reported business_data_persisted=false.",
+    "Not Oracle acceptance, not clean-checkout reproduction, and not the manual PMR protocol.",
+    "Synthetic H2 data with TEST mail and software-only exit; no real SMTP, biometric hardware, or RFID integration."
+  ]
+}

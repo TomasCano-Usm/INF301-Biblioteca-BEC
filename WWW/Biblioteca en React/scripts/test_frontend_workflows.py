@@ -99,10 +99,12 @@ def main():
         page.screenshot(path=str(args.output / name), full_page=True, animations="disabled")
 
     def login(page, role: str):
-        if page.locator(".auth-button").count() and page.locator(".auth-button").inner_text().strip().lower().startswith("cerrar"):
-            page.locator(".auth-button").click()
+        auth_button = page.locator(".auth-button")
+        if auth_button.count() and auth_button.inner_text().strip().lower().startswith("cerrar"):
+            auth_button.click()
             page.locator(".home-screen").wait_for(state="visible", timeout=5000)
-        page.evaluate("window.location.hash = 'login'")
+            expect(auth_button).to_contain_text("Ingresar")
+        auth_button.click()
         page.locator("form.login-card").wait_for(state="visible")
         page.get_by_label("Correo electrónico", exact=True).fill(backend.credentials[role]["email"])
         page.get_by_label("Contraseña", exact=True).fill(backend.credentials[role]["password"])
@@ -132,11 +134,6 @@ def main():
         def record_response(response):
             path = "/api/" + response.url.split("/api/", 1)[1].split("?", 1)[0] if "/api/" in response.url else "non-api"
             item = {"method": response.request.method, "path": path, "status": response.status}
-            if path == "/api/graphql":
-                try:
-                    item["response"] = response.text()
-                except Exception:
-                    item["response"] = "(response body unavailable)"
             http.append(item)
         page.on("response", record_response)
         try:
@@ -149,7 +146,7 @@ def main():
             expect(page.get_by_role("heading", name="Mi cuenta", exact=True)).to_be_visible()
             expect(page.locator(".account-summary").or_(page.locator(".service-error"))).to_be_visible(timeout=15000)
             expect(page.get_by_text("Préstamos registrados", exact=True)).to_be_visible()
-            expect(page.get_by_text("biblioteca gratuita")).to_be_visible()
+            expect(page.get_by_text("política vigente", exact=False)).to_be_visible()
             expect(page.locator(".account-summary")).to_be_visible()
             expect(page.get_by_role("button", name="Mi cuenta", exact=True)).to_have_attribute("aria-current", "page")
             passed("P03 cuenta personal con agregación GraphQL")

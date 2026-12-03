@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "run_id": "RUN-E3-SYSTEM-H2-20261202C",
+  "run_type": "Supplementary isolated H2 JUnit backend integration",
+  "observed_at_utc": "2026-12-02T19:16:41.213115Z",
+  "timestamp_basis": "final SystemTest Surefire XML file mtime; completion proxy, not test start time",
+  "provenance": {
+    "git_head": "20deafa6af10e157e811f48aa4218850b9da5252",
+    "working_tree": "dirty; this record applies only to the source hashes listed here; not a clean-checkout run",
+    "source_sha256": {
+      "src/test/java/cl/bec/SystemTest.java": "dee02a0e20c0be9d8b0de848130b110d95533e91973c5f4ab273f2504d013943",
+      "src/test/java/cl/bec/PoliciesTest.java": "5e24324f174cf6d6a37858f0f2c2540e52906335880db5de81441342f97f544d",
+      "pom.xml": "83d67ecfb82fe72c770c6b2df41efd6094ef01a0efe2744f70acf108c21a247a",
+      "scripts/setup.py": "0329181a528af06d69e3b1050561b7f7f480b86d3f251deabe90fdff62d5e72b"
+    },
+    "java_python_src_manifest_sha256": "4845fe20eef8e79294410affcd4757b2c14d47615d0615a1123f01113447a2c3"
+  },
+  "execution": {
+    "command": "BEC_E3_JAVA_IMAGE=bec-e3-maven-h2-tests:local \"../Biblioteca en React/evaluacion-3/scripts/mvn\" -q test",
+    "working_directory": "WWW/entrega_caso16",
+    "runner": "Repository Maven wrapper in ephemeral Docker container (--rm).",
+    "image": {
+      "tag": "bec-e3-maven-h2-tests:local",
+      "image_id": "sha256:1bc2f8d65e4a12ece1166d588823e96bfe05db413f8395518d84e08c6e144d7c",
+      "base": "maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e",
+      "tools": "Apache Maven 3.9.9; Eclipse Temurin 21.0.7; Python 3; python3-cryptography; OpenSSL",
+      "dockerfile_sha256": "844e183a4f6b3d591bbdc4795273e704f92acca835f356dac78e77583a456539",
+      "dockerfile_location": "WWW/Biblioteca en React/evaluacion-3/scripts/Dockerfile.maven-h2-tests"
+    },
+    "runtime": "Disposable H2 integration-test runtime; local TLS listeners; no Oracle endpoint.",
+    "runtime_path_artifact": "target/test-runtime.txt contained only the ephemeral runtime path; no credentials.",
+    "run_independence": "fresh JUnit runtime; independently repeated after RUN B"
+  },
+  "result": {
+    "status": "PASS",
+    "test_methods_total": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": [
+      {
+        "class": "cl.bec.PoliciesTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "duration_seconds": 1.657,
+        "coverage": "T_UNIT_01–T_UNIT_05"
+      },
+      {
+        "class": "cl.bec.SystemTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "duration_seconds": 43.961,
+        "coverage": "T01–T21"
+      }
+    ],
+    "t11_exact_buffer": {
+      "test": "SystemTest.T11_devolucionSancionYBufferExacto",
+      "source_line": 251,
+      "after_return_seconds": [
+        1799,
+        1800,
+        1801
+      ],
+      "at_1799_seconds": "RESHELVING",
+      "at_1800_seconds": "AVAILABLE",
+      "after_1800_assertion": true,
+      "r15_status": "Boundary evidence repeated in RUN C; assess together with P05 UI return/readyAt evidence and the full R15 acceptance criterion.",
+      "at_1801_seconds": "AVAILABLE"
+    }
+  },
+  "scope_and_limits": [
+    "Supplementary JUnit evidence; not added to the historical 472/472 core checks.",
+    "Backend integration only in disposable H2; no React UI/browser run, Oracle run, clean-checkout replay, or manual PMR is demonstrated by this execution.",
+    "The mutable test clock verifies reshelving states at +1799, +1800, and +1801 seconds; it does not establish a natural wall-clock wait or natural ROOM dueAt expiry.",
+    "Mail/identity/biometric/exit paths use TEST or software-only adapters; no real SMTP, biometric hardware, or RFID integration was exercised.",
+    "The source tree was dirty; results apply to the recorded source hashes, not a clean checkout."
+  ],
+  "reproducibility_followup": {
+    "versioned_dockerfile": "WWW/Biblioteca en React/evaluacion-3/scripts/Dockerfile.maven-h2-tests",
+    "dockerfile_sha256": "844e183a4f6b3d591bbdc4795273e704f92acca835f356dac78e77583a456539",
+    "matches_dockerfile_used_for_test_run": true,
+    "documented_docker_build_verified": true,
+    "test_run_used_versioned_dockerfile": true
+  }
+}

@@ -257,6 +257,7 @@ class SystemTest {
         assertEquals(409,req("POST","/requests",Json.map("copyIds",List.of("V002"),"mode","ROOM"),reader2,UUID.randomUUID().toString()).status);
         clock.advance(Duration.ofSeconds(1799));pump();assertEquals("RESHELVING",copy("V001").get("state"));
         clock.advance(Duration.ofSeconds(1));pump();assertEquals("AVAILABLE",copy("V001").get("state"));
+        clock.advance(Duration.ofSeconds(1));pump();assertEquals("AVAILABLE",copy("V001").get("state"));
         refresh();refreshReaders();assertEquals(0,Json.integer(req("GET","/overdue?mode=ROOM",null,admin,null).data,"total",0));
     }
     @Test @Order(12) void T12_recordatorioDiarioSancionExpira() throws Exception {
