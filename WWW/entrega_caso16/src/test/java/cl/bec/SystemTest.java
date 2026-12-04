@@ -291,6 +291,7 @@ class SystemTest {
             .filter(x->noticeId.equals(x.get("id"))).toList();
         assertEquals(1,notices.size());
         var notice=notices.getFirst();
+        assertEquals(clock.instant(),Instant.parse(Json.str(notice,"createdAt")));
         assertEquals(credential("lector").get("email"),notice.get("to"));
         assertEquals("BEC · OVERDUE",notice.get("subject"));
         String noticeText=Json.str(notice,"text");
