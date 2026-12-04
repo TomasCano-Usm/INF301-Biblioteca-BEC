@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import ssl
+import traceback
 import urllib.error
 import urllib.request
 import uuid
@@ -143,7 +144,7 @@ def main():
             passed("P01 catálogo anónimo con catálogo real")
 
             title = "Cuentos de la biblioteca"
-            login(page, "lector")
+            login(page, "lector2")
             expect(page.get_by_role("heading", name="Mi cuenta", exact=True)).to_be_visible()
             expect(page.locator(".account-summary").or_(page.locator(".service-error"))).to_be_visible(timeout=15000)
             expect(page.get_by_text("Préstamos registrados", exact=True)).to_be_visible()
@@ -291,7 +292,6 @@ def main():
             expect(page.get_by_role("heading", name="Mi cuenta", exact=True)).to_be_visible()
             passed("P02 activación y login con cuenta creada por ADMIN")
 
-            login(page, "lector2")
             page.get_by_role("button", name="Catálogo", exact=True).click()
             second_title = "Guía de oficios y tecnología"
             second_card = find_book(page, second_title)
@@ -311,9 +311,27 @@ def main():
             expect(queue_row).to_be_visible()
             queue_row.get_by_role("button", name="Verificar y entregar", exact=True).click()
             issue_dialog = page.get_by_role("dialog", name="Verificar y confirmar entrega", exact=True)
-            expect(issue_dialog.get_by_text("Diego Ejemplo")).to_be_visible()
-            issue_dialog.get_by_label("RUN presentado", exact=True).fill("11111111-1")
+            expect(issue_dialog.get_by_text(f"{created_reader_name} Datos de prueba", exact=True)).to_be_visible()
+            issue_dialog.get_by_label("RUN presentado", exact=True).fill(rut)
             issue_dialog.get_by_label("Muestra del adaptador biométrico (base64)", exact=True).fill(backend.credentials["fingerprint2"])
+            with page.expect_response(lambda response: response.url.endswith(f"/api/requests/{generated_request_id}/issue") and response.request.method == "POST") as rejected_sample:
+                issue_dialog.get_by_role("button", name="Verificar y confirmar entrega", exact=True).click()
+            assert rejected_sample.value.status == 403
+            assert rejected_sample.value.json()["error"]["code"] == "IDENTITY_MISMATCH"
+            expect(issue_dialog.get_by_role("alert")).to_contain_text("no coincide")
+            audit_token = backend.login("bibliotecario")
+            try:
+                pending_items = backend.call("GET", "/requests?size=20", token=audit_token)["items"]
+                pending_request = next(item for item in pending_items if item["id"] == generated_request_id)
+                assert pending_request["state"] == "PENDING"
+            finally:
+                backend.call("POST", "/auth/logout", token=audit_token)
+            passed("P05 rechaza una muestra distinta y conserva la solicitud pendiente")
+            issue_form = issue_dialog.locator("form.screen-form")
+            expect(issue_form).to_be_visible()
+            fingerprint_field = issue_form.locator("textarea")
+            expect(fingerprint_field).to_be_editable()
+            fingerprint_field.fill(backend.credentials["fingerprint"])
             with page.expect_response(lambda response: response.url.endswith(f"/api/requests/{generated_request_id}/issue") and response.request.method == "POST") as issue_response:
                 issue_dialog.get_by_role("button", name="Verificar y confirmar entrega", exact=True).click()
             assert issue_response.value.status == 200
@@ -386,9 +404,63 @@ def main():
         except Exception as failure:
             evidence["passed"] = False
             evidence["failure"] = f"{type(failure).__name__}: {failure}"
+            frame = next(
+                (
+                    item
+                    for item in reversed(traceback.extract_tb(failure.__traceback__))
+                    if item.filename.endswith("test_frontend_workflows.py")
+                ),
+                None,
+            )
+            if frame:
+                evidence["failure_location"] = {
+                    "file": Path(frame.filename).name,
+                    "function": frame.name,
+                    "line": frame.lineno,
+                }
+            try:
+                evidence["failure_ui_state"] = page.evaluate(
+                    """() => ({
+                      openDialogs: [...document.querySelectorAll('dialog[open]')].map(dialog => ({
+                        heading: dialog.querySelector('h2')?.textContent ?? '',
+                        busy: dialog.getAttribute('aria-busy') === 'true',
+                        textareas: [...dialog.querySelectorAll('textarea')].map(field => ({
+                          visible: !!(field.offsetWidth || field.offsetHeight || field.getClientRects().length),
+                          disabled: field.disabled,
+                          readOnly: field.readOnly,
+                          editable: !field.disabled && !field.readOnly,
+                          valueLength: field.value.length,
+                        })),
+                      })),
+                    })"""
+                )
+            except Exception:
+                evidence["failure_ui_state"] = {"available": False}
             raise
         finally:
             browser.close()
+            if not evidence.get("passed") and generated_request_id:
+                cleanup_token = None
+                try:
+                    cleanup_token = backend.login("bibliotecario")
+                    cleanup_result = backend.call(
+                        "DELETE", f"/requests/{generated_request_id}", token=cleanup_token
+                    )
+                    evidence["failed_run_cleanup"] = {
+                        "attempted": True,
+                        "request_state": cleanup_result.get("state"),
+                    }
+                except Exception:
+                    evidence["failed_run_cleanup"] = {
+                        "attempted": True,
+                        "result": "not_cancelled_or_unavailable",
+                    }
+                finally:
+                    if cleanup_token:
+                        try:
+                            backend.call("POST", "/auth/logout", token=cleanup_token)
+                        except Exception:
+                            pass
             evidence["checks"] = checks
             evidence["http"] = http
             evidence["javascript_errors"] = errors
