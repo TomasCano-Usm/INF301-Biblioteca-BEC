@@ -494,11 +494,38 @@ def main() -> int:
         form.get_by_label("Autor", exact=True).fill("Autor sintético editado")
         save_response = save_document(page, form, 200)
         check("R02 UI edit returns success", save_response.status == 200, status=save_response.status)
+        page.reload(wait_until="networkidle")
+        login_form = page.locator("form.login-card")
+        expect(login_form).to_be_visible(timeout=10000)
+        librarian_credentials = api.credentials["bibliotecario"]
+        login_form.get_by_label("Correo electrónico", exact=True).fill(
+            librarian_credentials["email"]
+        )
+        login_form.get_by_label("Contraseña", exact=True).fill(
+            librarian_credentials["password"]
+        )
+        login_form.get_by_role("button", name="Ingresar", exact=True).click()
+        expect(
+            page.get_by_role("heading", name="Menú principal", exact=True)
+        ).to_be_visible(timeout=10000)
+        page.get_by_role("button", name="Colección", exact=True).click()
+        expect(
+            page.get_by_role("heading", name="Colecciones", exact=True)
+        ).to_be_visible()
+        reloaded_form = edit_document(page, inventory_document_id, r02_edited_title)
+        expect(
+            reloaded_form.get_by_label("Título", exact=True)
+        ).to_have_value(r02_edited_title)
+        expect(
+            reloaded_form.get_by_label("Autor", exact=True)
+        ).to_have_value("Autor sintético editado")
+        check("R02 edited metadata survives reload and reauthentication", True)
+
         edited_status, edited = api.call(
             "GET", f"/catalog/{urllib.parse.quote(inventory_document_id)}"
         )
         check(
-            "R02 edited metadata persists after navigation",
+            "R02 independent API read confirms post-reload metadata",
             edited_status == 200
             and edited.get("title") == r02_edited_title
             and edited.get("author") == "Autor sintético editado",
