@@ -311,6 +311,20 @@ class SystemTest {
         nodes.remove("payments").close();
         var issue=issue(q,"12345678-5","fingerprint");assertEquals(502,issue.status);
         var persisted=nodes.get("orders").store.read(tx->tx.require("REQUEST",Json.str(q,"id")));assertEquals("ISSUING",persisted.get("state"));
+        var visibleQueue=req("GET","/requests",null,bib,null);
+        var visibleRequest=Json.rows(visibleQueue.data.get("items")).stream()
+            .filter(x->Json.str(q,"id").equals(x.get("id"))).findFirst().orElseThrow();
+        assertEquals("ISSUING",visibleRequest.get("state"));
+        assertEquals(readerId,visibleRequest.get("ownerId"));
+        assertTrue(((List<?>)visibleRequest.get("copyIds")).contains("B002"));
+        String preparingLoanId=Json.str(persisted,"loanId");
+        var preparingLoan=req("GET","/loans/"+preparingLoanId,null,reader,null);
+        assertEquals(200,preparingLoan.status);
+        assertEquals("PREPARING",preparingLoan.data.get("state"));
+        assertEquals(readerId,preparingLoan.data.get("ownerId"));
+        assertEquals(Json.str(q,"id"),preparingLoan.data.get("requestId"));
+        assertTrue(Json.rows(preparingLoan.data.get("items")).stream()
+            .anyMatch(x->"B002".equals(x.get("copyId"))));
         assertEquals("HOME",copy("B002").get("state"));
         assertEquals(409,req("DELETE","/requests/"+q.get("id"),null,reader,null).status);
         restart("payments");pump();pump();
