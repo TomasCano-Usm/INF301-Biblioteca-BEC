@@ -188,6 +188,23 @@ class SystemTest {
         assertEquals(409,req("POST","/requests",Json.map("copyIds",List.of("B001"),"mode","HOME"),reader2,UUID.randomUUID().toString()).status);
         assertEquals(403,req("DELETE","/reservations/"+reserve.data.get("id"),null,reader2,null).status);
         assertEquals(200,req("DELETE","/reservations/"+reserve.data.get("id"),null,reader,null).status);
+
+        var expiring=req("POST","/reservations",b,reader2,UUID.randomUUID().toString());
+        assertEquals(201,expiring.status);
+        String expiringId=Json.str(expiring.data,"id");
+        var activeRows=Json.rows(req("GET","/reservations?size=20",null,reader2,null).data.get("items"));
+        var active=activeRows.stream().filter(x->expiringId.equals(x.get("id"))).findFirst().orElseThrow();
+        assertEquals("ACTIVE",active.get("state"));
+        clock.set(LocalDate.parse(date).plusDays(1).atStartOfDay(Policies.ZONE).toInstant().plusSeconds(1));
+        // Advancing business time also expires authentication sessions.
+        refresh();refreshReaders();
+        pump();
+        var expiredRows=Json.rows(req("GET","/reservations?size=20",null,reader2,null).data.get("items"));
+        var expired=expiredRows.stream().filter(x->expiringId.equals(x.get("id"))).findFirst().orElseThrow();
+        assertEquals("EXPIRED",expired.get("state"));
+        var released=request(reader2,"HOME","B001");
+        assertEquals(200,req("DELETE","/requests/"+released.get("id"),null,reader2,null).status);
+        assertEquals("AVAILABLE",copy("B001").get("state"));
     }
     @Test @Order(7) void T07_entregaIdentidadComprobanteYSalida() throws Exception {
         assertEquals(false,req("GET","/exit-check/B001",null,bib,null).data.get("allowExit"));
@@ -267,6 +284,20 @@ class SystemTest {
         var mail=nodes.get("mail").store.read(tx->tx.list("MAIL"));
         long count=mail.stream().filter(x->Json.str(x,"id").startsWith("overdue-"+homeLoan)).count();assertEquals(1,count);
         pump();assertEquals(1,nodes.get("mail").store.read(tx->tx.list("MAIL")).stream().filter(x->Json.str(x,"id").startsWith("overdue-"+homeLoan)).count());
+        var mailbox=req("GET","/lab/mailbox?size=20",null,admin,null);
+        assertEquals("TEST_NO_INTERNET_DELIVERY",mailbox.data.get("adapter"));
+        String noticeId="overdue-"+homeLoan+"-"+clock.instant().atZone(Policies.ZONE).toLocalDate();
+        var notices=Json.rows(mailbox.data.get("items")).stream()
+            .filter(x->noticeId.equals(x.get("id"))).toList();
+        assertEquals(1,notices.size());
+        var notice=notices.getFirst();
+        assertEquals(credential("lector").get("email"),notice.get("to"));
+        assertEquals("BEC · OVERDUE",notice.get("subject"));
+        String noticeText=Json.str(notice,"text");
+        assertTrue(noticeText.contains("préstamo de domicilio atrasado"));
+        assertTrue(noticeText.contains("sanción es temporal, no monetaria"));
+        assertFalse(Json.rows(mailbox.data.get("items")).stream()
+            .anyMatch(x->Json.str(x,"id").startsWith("overdue-"+roomLoan+"-")));
         assertEquals(2,Json.integer(req("GET","/overdue?mode=HOME",null,admin,null).data,"total",0));
         assertEquals(200,req("POST","/returns",Json.map("copyId","B001"),bib,UUID.randomUUID().toString()).status);
         assertEquals(200,req("POST","/returns",Json.map("copyId","T001"),bib,UUID.randomUUID().toString()).status);

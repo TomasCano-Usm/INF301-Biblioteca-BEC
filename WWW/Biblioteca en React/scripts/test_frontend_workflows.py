@@ -73,9 +73,10 @@ def main():
     errors: list[str] = []
     http: list[dict[str, object]] = []
     checks: list[dict[str, object]] = []
-    created_reader_email = f"lectora-e2e-{uuid.uuid4().hex[:8]}@bec.example.invalid"
+    reader_run_suffix = uuid.uuid4().hex[:8]
+    created_reader_email = f"lectora-e2e-{reader_run_suffix}@bec.example.invalid"
     created_reader_password = "PruebaFrontend2026!"
-    created_reader_name = "Lectora E2E"
+    created_reader_name = f"Lectora E2E {reader_run_suffix}"
     generated_request_id: str | None = None
     issued_copy_id: str | None = None
     now = datetime.now(timezone.utc)
@@ -186,7 +187,11 @@ def main():
             page.get_by_role("button", name="Mi cuenta", exact=True).click()
             page.wait_for_timeout(500)
             capture(page, "P03-account-reservations.png")
-            reservation_row = page.locator(".account-section").last.locator("tr").filter(has_text=reservation_copy_id)
+            reservation_rows = page.locator(".account-section").last.locator("tr").filter(has_text=reservation_copy_id)
+            reservation_row = reservation_rows.filter(
+                has=page.locator("button.text-button.danger-text")
+            )
+            expect(reservation_row).to_have_count(1)
             expect(reservation_row).to_be_visible()
             reservation_row.get_by_role("button", name="Cancelar", exact=True).click()
             page.get_by_role("dialog", name="Cancelar reserva", exact=True).get_by_role("button", name="Confirmar cancelación", exact=True).click()
