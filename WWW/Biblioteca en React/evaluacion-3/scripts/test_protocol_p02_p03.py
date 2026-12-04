@@ -149,6 +149,15 @@ def tree_hash(root: Path) -> tuple[str, int]:
     return digest.hexdigest(), len(files)
 
 
+def screenshot_reference(path: Path, run_dir: Path) -> str:
+    """Keep evidence links portable for both in-repo and external run outputs."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(E3.resolve()).as_posix()
+    except ValueError:
+        return resolved.relative_to(run_dir.resolve()).as_posix()
+
+
 def json_response(response) -> dict:
     try:
         value = json.loads(response.read())
@@ -1059,7 +1068,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(catalog_screenshot.relative_to(E3))
+                    screenshot_reference(catalog_screenshot, run_dir)
                 )
 
                 stage = "P01_inventory_failure_and_recovery"
@@ -1101,7 +1110,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(outage_screenshot.relative_to(E3))
+                    screenshot_reference(outage_screenshot, run_dir)
                 )
                 page.set_viewport_size({"width": 390, "height": 844})
                 expect(page.locator(".service-state.service-error")).to_be_visible()
@@ -1124,7 +1133,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(mobile_outage_screenshot.relative_to(E3))
+                    screenshot_reference(mobile_outage_screenshot, run_dir)
                 )
 
                 processes[inventory_index] = start_one(
@@ -1186,7 +1195,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(recovery_screenshot.relative_to(E3))
+                    screenshot_reference(recovery_screenshot, run_dir)
                 )
                 page.set_viewport_size({"width": 1440, "height": 900})
 
@@ -1254,7 +1263,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(request_dialog_screenshot.relative_to(E3))
+                    screenshot_reference(request_dialog_screenshot, run_dir)
                 )
                 selected_copy = page.get_by_label("Ejemplar", exact=True).input_value()
                 selected_mode = page.get_by_label("Modalidad", exact=True).input_value()
@@ -1366,7 +1375,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(mobile_account_screenshot.relative_to(E3))
+                    screenshot_reference(mobile_account_screenshot, run_dir)
                 )
                 page.set_viewport_size({"width": 1440, "height": 900})
                 desktop_account_screenshot = (
@@ -1378,7 +1387,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(desktop_account_screenshot.relative_to(E3))
+                    screenshot_reference(desktop_account_screenshot, run_dir)
                 )
                 require_check(
                     record,
@@ -1733,7 +1742,9 @@ def main():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     screenshot = run_dir / f"{args.run_id}-account-{label}.png"
                     page.screenshot(path=str(screenshot), full_page=True, animations="disabled")
-                    record["screenshots"].append(str(screenshot.relative_to(E3)))
+                    record["screenshots"].append(
+                        screenshot_reference(screenshot, run_dir)
+                    )
                     check(
                         record,
                         f"P03-A React account viewport {label} has no horizontal overflow",
@@ -1905,7 +1916,9 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str((run_dir / f"{args.run_id}-payments-outage.png").relative_to(E3))
+                    screenshot_reference(
+                        run_dir / f"{args.run_id}-payments-outage.png", run_dir
+                    )
                 )
                 partial_warning_visible = page.get_by_role("status").filter(
                     has_text="Resumen parcial"
@@ -1997,7 +2010,7 @@ def main():
                     animations="disabled",
                 )
                 record["screenshots"].append(
-                    str(recovered_ui_screenshot.relative_to(E3))
+                    screenshot_reference(recovered_ui_screenshot, run_dir)
                 )
                 require_check(
                     record,

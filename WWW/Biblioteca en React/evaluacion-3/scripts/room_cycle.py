@@ -78,7 +78,7 @@ def _login(page, frontend_url: str, credentials: dict, role: str):
 def _capture(protocol, record, run_dir: Path, page, name: str):
     target = run_dir / name
     page.screenshot(path=str(target), full_page=True, animations="disabled")
-    record["screenshots"].append(str(target.relative_to(protocol.E3)))
+    record["screenshots"].append(protocol.screenshot_reference(target, run_dir))
 
 
 def _secret_bundle(runtime: Path, scope: str) -> dict:
