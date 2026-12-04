@@ -21,6 +21,8 @@ class PoliciesTest {
         Instant due=Instant.parse("2026-11-18T12:00:00Z");
         assertEquals(due,Policies.sanction(due,due));
         assertEquals(due.plusSeconds(1).plus(Duration.ofDays(1)),Policies.sanction(due,due.plusSeconds(1)));
+        assertEquals(due.plus(Duration.ofDays(2)),Policies.sanction(due,due.plus(Duration.ofDays(1))));
+        assertEquals(due.plus(Duration.ofDays(3)).plusSeconds(1),Policies.sanction(due,due.plus(Duration.ofDays(1)).plusSeconds(1)));
         assertEquals(due.plus(Duration.ofDays(130)),Policies.sanction(due,due.plus(Duration.ofDays(100))));
     }
     @Test void T_UNIT_04_clavesYSobres() {
