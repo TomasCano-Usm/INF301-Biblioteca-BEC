@@ -38,6 +38,7 @@ from test_frontend_local import (  # noqa: E402
     free_port_block,
     start_services,
     stop_services,
+    wait_frontend,
     wait_health,
 )
 
