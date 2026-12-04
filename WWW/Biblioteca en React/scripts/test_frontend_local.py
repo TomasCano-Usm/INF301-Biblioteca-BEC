@@ -118,7 +118,7 @@ def wait_frontend(process: subprocess.Popen, url: str, log_path: Path, timeout: 
             last_error = str(error)
             time.sleep(.2)
     detail = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
-    raise RuntimeError(f"Vite de prueba no inició ({last_error}). {detail[-5000:]}")
+    raise RuntimeError(f"Frontend HTTPS de prueba no inició ({last_error}). {detail[-5000:]}")
 
 
 def main():

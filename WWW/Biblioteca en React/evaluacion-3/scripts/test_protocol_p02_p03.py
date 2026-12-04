@@ -38,7 +38,6 @@ from test_frontend_local import (  # noqa: E402
     free_port_block,
     start_services,
     stop_services,
-    wait_frontend,
     wait_health,
 )
 
@@ -138,6 +137,15 @@ def source_hash() -> str:
             digest.update(path.relative_to(FRONTEND).as_posix().encode() + b"\0")
             digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def tree_hash(root: Path) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    files = sorted(path for path in root.rglob("*") if path.is_file())
+    for path in files:
+        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
+        digest.update(path.read_bytes())
+    return digest.hexdigest(), len(files)
 
 
 def json_response(response) -> dict:
@@ -571,6 +579,14 @@ def main():
     report_path = run_dir / f"{args.run_id}.json"
     if run_dir.exists():
         parser.error(f"El directorio de evidencia ya existe; no se sobrescribe: {run_dir}")
+    repository_head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=WORKSPACE.parent, text=True
+    ).strip()
+    git_status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=all"],
+        cwd=WORKSPACE.parent,
+        text=True,
+    )
     run_dir.mkdir(parents=True)
 
     def handle_termination(signum, _frame):
@@ -583,12 +599,12 @@ def main():
         "run_id": args.run_id,
         "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
         "version": {
-            "repository_head": subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"],
-                cwd=WORKSPACE.parent,
-                text=True,
-            ).strip(),
-            "working_tree": "dirty and not frozen; frontend from current working tree",
+            "repository_head": repository_head,
+            "working_tree": "clean" if not git_status else "dirty",
+            "working_tree_status_sha256": hashlib.sha256(
+                git_status.encode()
+            ).hexdigest(),
+            "working_tree_status_entries": len(git_status.splitlines()),
             "frontend_source_sha256": source_hash(),
             "backend_source": "git archive HEAD",
             "test_script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -626,7 +642,7 @@ def main():
 
     stage = "initialization"
     processes = []
-    vite = None
+    frontend_server = None
     logs_dir = None
     backend = None
     browser = None
@@ -848,32 +864,63 @@ def main():
             )
             if not catalog_ready:
                 raise RunBlocked("preflight_h2_catalog_not_seeded")
-            stage = "start_react_frontend"
+            stage = "build_react_frontend"
             frontend_port = free_port()
             frontend_url = f"https://localhost:{frontend_port}"
             env = os.environ.copy()
             env.update({
                 "BEC_RUNTIME": str(runtime),
                 "BEC_BACKEND_URL": f"https://localhost:{gateway_port}",
-                "PORT": str(frontend_port),
                 "FIGMA_DEV_SERVER_HOST": "127.0.0.1",
                 "npm_config_cache": str(temp / "npm-cache"),
             })
-            vite_log_path = temp / "vite.log"
-            with vite_log_path.open("w", encoding="utf-8") as vite_log:
-                vite = subprocess.Popen(
+            frontend_dist = temp / "react-dist"
+            frontend_build_log = temp / "frontend-build.log"
+            with frontend_build_log.open("w", encoding="utf-8") as build_log:
+                build_result = subprocess.run(
                     [
-                        "node", "node_modules/vite/bin/vite.js",
-                        "--host", "127.0.0.1", "--port", str(frontend_port),
-                        "--strictPort",
+                        "corepack", "pnpm@10.34.3", "exec", "vite", "build",
+                        "--outDir", str(frontend_dist),
                     ],
                     cwd=FRONTEND,
                     env=env,
-                    stdout=vite_log,
+                    stdout=build_log,
+                    stderr=subprocess.STDOUT,
+                    check=False,
+                )
+            if build_result.returncode:
+                record["frontend_build"] = {
+                    "exit_code": build_result.returncode,
+                    "log_bytes": frontend_build_log.stat().st_size,
+                }
+                raise RunAbort("react_production_build_failed")
+            dist_hash, dist_files = tree_hash(frontend_dist)
+            record["version"]["frontend_dist_sha256"] = dist_hash
+            record["version"]["frontend_dist_file_count"] = dist_files
+            record["frontend_build"] = {
+                "exit_code": 0,
+                "log_bytes": frontend_build_log.stat().st_size,
+                "bundler": "Vite production build; no Vite server",
+            }
+
+            stage = "start_static_react_frontend"
+            frontend_log_path = temp / "frontend-server.log"
+            with frontend_log_path.open("w", encoding="utf-8") as frontend_log:
+                frontend_server = subprocess.Popen(
+                    [
+                        sys.executable, "-B",
+                        str(E3 / "scripts/serve_h2_frontend.py"),
+                        "--dist", str(frontend_dist),
+                        "--runtime", str(runtime),
+                        "--port", str(frontend_port),
+                    ],
+                    cwd=FRONTEND,
+                    env=env,
+                    stdout=frontend_log,
                     stderr=subprocess.STDOUT,
                     start_new_session=True,
                 )
-            wait_frontend(vite, frontend_url, vite_log_path)
+            wait_frontend(frontend_server, frontend_url, frontend_log_path)
 
             reader_token, _ = backend.login("lector")
             request_body = None
@@ -2026,13 +2073,13 @@ def main():
                 browser.close()
             except Exception:
                 pass
-        if vite and vite.poll() is None:
-            vite.terminate()
+        if frontend_server and frontend_server.poll() is None:
+            frontend_server.terminate()
             try:
-                vite.wait(timeout=5)
+                frontend_server.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                vite.kill()
-                vite.wait(timeout=5)
+                frontend_server.kill()
+                frontend_server.wait(timeout=5)
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, signal.SIG_IGN)
         try:
@@ -2050,7 +2097,7 @@ def main():
         if temp_context:
             temp_context.cleanup()
         record["cleanup"] = (
-            "Vite and temporary services stopped; labeled containers and the private "
+            "Static HTTPS test server and temporary services stopped; labeled containers and the private "
             "H2 bridge network removed; synthetic H2 runtime, data and credentials "
             "removed; Oracle not used."
         )
