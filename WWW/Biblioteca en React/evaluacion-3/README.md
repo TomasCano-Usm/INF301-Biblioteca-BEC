@@ -23,35 +23,7 @@ Estos recorridos cubren lectura, persistencia, autorización y los cuatro subsis
 
 El script [`scripts/test_catalog_readonly.py`](scripts/test_catalog_readonly.py) comprueba que la pantalla de React recibe el catálogo por API, que muestra títulos presentes en la respuesta y que no desborda el viewport en escritorio y móvil. Produce JSON y capturas bajo `evidencias/`.
 
-Requisitos: Node/pnpm del proyecto, certificados del runtime Oracle configurado para Vite, y Playwright Python con Chromium. En WSL, las dependencias Python y Chromium se instalan fuera del repositorio:
-
-```bash
-cd "WWW/Biblioteca en React"
-python3 -m pip install --target /tmp/opencode/bec-e3-python \
-  -r scripts/requirements-test.txt
-PYTHONPATH=/tmp/opencode/bec-e3-python \
-  python3 -m playwright install chromium
-```
-
-Inicia el frontend en una terminal:
-
-```bash
-BEC_RUNTIME="$HOME/.local/share/bec/oracle" \
-BEC_BACKEND_URL="https://localhost:8443" \
-corepack pnpm@10.34.3 dev -- --host 127.0.0.1 --port 5173 --strictPort
-```
-
-En otra terminal ejecuta la prueba:
-
-```bash
-cd "WWW/Biblioteca en React"
-PYTHONPATH=/tmp/opencode/bec-e3-python \
-python3 evaluacion-3/scripts/test_catalog_readonly.py \
-  --url https://localhost:5173 \
-  --output evaluacion-3/evidencias
-```
-
-La prueba ignora el certificado HTTPS del frontend local del navegador, pero Vite valida la CA del backend para el proxy. No desactives esa validación en la configuración de la aplicación. Las capturas, el JSON por ejecución y los identificadores de correlación HTTP (si el servidor los devuelve) permiten revisar la evidencia.
+Los resultados P01-A/L descritos abajo son ejecuciones históricas Oracle GET-only. La receta local anterior para `test_catalog_readonly.py` quedó retirada: instruía arrancar Vite y no corresponde al runner H2 actual. No inicies, detengas ni reconfigures el servidor Vite/proxy existente. Para nuevas pruebas mutantes usa el procedimiento H2 aislado de **Reproducir los recorridos H2**; conserva en el expediente únicamente resúmenes saneados, no correlations ni respuestas crudas.
 
 ## Resultados registrados — 2026-11-30
 
@@ -94,16 +66,14 @@ El runner de P02/P03 requiere Docker Desktop, Node, Corepack/pnpm, Python 3, Ope
 
 ```bash
 cd "WWW/Biblioteca en React"
-export BEC_E3_PYTHON_TARGET=/tmp/opencode/bec-e3-python
-python3 -m pip install --target "$BEC_E3_PYTHON_TARGET" \
-  -r evaluacion-3/scripts/requirements-harness.txt
-PYTHONPATH="$BEC_E3_PYTHON_TARGET" \
-  python3 -m playwright install chromium
+export BEC_E3_CACHE_ROOT="${BEC_E3_CACHE_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/bec-e3}"
+export BEC_E3_P02P03_OUTPUT="${BEC_E3_P02P03_OUTPUT:-evaluacion-3/evidencias/p02-p03}"
 docker pull maven@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
-evaluacion-3/scripts/run_protocol_h2.sh --run-id RUN-E3-P02P03-28
+# Ejemplo: confirme que el ID no fue usado; el runner también rechaza sobrescribir evidencia.
+evaluacion-3/scripts/run_protocol_h2.sh --run-id RUN-E3-P02P03-33
 ```
 
-Usar siempre un RUN ID nunca antes utilizado; el lanzador rechaza directorios de evidencia existentes y verifica Python/Chromium. El ejemplo `RUN-E3-P02P03-28` es el siguiente ID libre al actualizar este informe; vuelva a comprobar que su directorio de evidencia no exista antes de ejecutarlo. Si faltan dependencias JS, instalar las fijadas por el proyecto con `corepack pnpm@10.34.3 install --frozen-lockfile`. El runner usa Docker bridge (no `--network host`, que WSL no alcanza de forma fiable). Cada repetición valida el código frontend presente al ejecutarla; para reproducir exactamente los resultados publicados, conservar y comparar el SHA del frontend registrado en el JSON. La entrega debe identificar un snapshot reproducible y verificar sus instrucciones desde un checkout limpio; la rúbrica exige que un tercero pueda repetirlas, no una constancia firmada de reproducción externa.
+Reemplace `33` por un sufijo numérico nunca usado y confirme que el destino no existe. El launcher verifica e instala fuera del árbol las dependencias de Python/Chromium que falten, instala dependencias frontend fijadas solo si faltan y usa la imagen Maven/Temurin por digest. El runner construye y sirve el frontend de producción mediante el harness; no se debe iniciar, detener ni reconfigurar Vite para esta prueba. Mantenga `BEC_E3_CACHE_ROOT` y `BEC_E3_P02P03_OUTPUT` fuera del repositorio si se personalizan. Cada repetición debe registrar el commit y hashes observados; no asuma que los JAR de distintas corridas son idénticos.
  
 ### Reproducir la suite integrada backend/H2
 
@@ -136,3 +106,16 @@ La regla de sanción adoptada explícitamente por el usuario para esta entrega �
 Siguen pendientes la aceptación Oracle ORA03–12 con el perfil versionado (I-E3-08), fijar el snapshot candidato y repetirlo desde un checkout limpio, el vencimiento ROOM por reloj y las ramas funcionales parciales restantes; el TTL natural y las métricas de rendimiento/usabilidad tampoco están demostrados. R15 sí cumple su criterio funcional con P05 RUN26/27 más las dos repeticiones JUnit B/C, pero la frontera se comprobó con reloj mutable H2, no con espera natural. No se ejecutó todavía una reproducción desde checkout limpio. SMTP real, biometría física y RFID real quedan expresamente fuera del alcance acordado; solo se usan adaptadores TEST/software. Aportes informados: Sebastián Huerta trabajó en Figma y el documento de evidencia de E1; Tomás Cano integró el frontend; Eduardo Rodríguez desarrolló el backend; Miguel Huerta se atribuye el trabajo E3 realizado hasta ahora. La sección se conserva como `[Sección]` hasta que se confirme.
 
 Ver [`informe-final.md`](informe-final.md), [`protocolos.md`](protocolos.md), [`índice de evidencias`](indice-evidencias.md), [matriz](matriz-final.csv) y [ejecuciones](ejecuciones.csv). Las suites JUnit suplementarias son [RUN A](evidencias/h2/RUN-E3-SYSTEM-H2-20261202A/RUN-E3-SYSTEM-H2-20261202A.json), [RUN B](evidencias/h2/RUN-E3-SYSTEM-H2-20261202B/RUN-E3-SYSTEM-H2-20261202B.json) y [RUN C](evidencias/h2/RUN-E3-SYSTEM-H2-20261202C/RUN-E3-SYSTEM-H2-20261202C.json); la prueba UI suplementaria es [RUN React/H2](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/RUN-E3-UI-H2-20261202A.json). Evidencia P05: [intento incompleto RUN25](evidencias/p02-p03/RUN-E3-P02P03-25/RUN-E3-P02P03-25.json), [RUN26](evidencias/p02-p03/RUN-E3-P02P03-26/RUN-E3-P02P03-26.json), [RUN27](evidencias/p02-p03/RUN-E3-P02P03-27/RUN-E3-P02P03-27.json).
+
+## Actualización de evidencia y estado — 2026-12-04
+
+El resumen allowlist de [evidencia saneada](evidencias/resumen-saneado-20261204.json) registra las ejecuciones nuevas sin incluir correlaciones, identificadores de personas o datos de negocio, correos, tokens, credenciales, cuerpos HTTP, logs crudos ni runtime. Los JSON originales permanecen fuera del expediente versionado. Las ejecuciones sin fecha UTC en su artefacto se registran sin inventar una fecha.
+
+- Los tres laboratorios `RUN-E3-P02P03-30/-31/-32` aprobaron 90/90 checks cada uno, 31 eventos HTTP y cero errores JavaScript. Se ejecutaron sobre H2 aislado con React de producción. Los tres comparten hashes de fuente y `dist` del frontend; el hash del JAR backend es distinto en cada RUN y está registrado individualmente en el resumen. El P05 de estos RUN usa un `dueAt` adelantado en el fixture: no es evidencia de espera natural.
+- La matriz de rol R01 aprobó 18/18 checks. La expiración natural de sesión se observó por separado en `/api/auth/me` después de aproximadamente 20 minutos, con rechazo 401; esto no es una consulta GraphQL posterior al TTL.
+- Las regresiones UI `rerun7/8` aprobaron 17/17 checks cada una; Inventory `rerun13` aprobó 37/37, incluidos filtros individuales y persistencia de metadatos tras recarga y reautenticación. Los IDs asignados para los JSON que no incluían `run_id` se identifican como asignados al registro. Son ejecuciones automatizadas H2, no PMR manual.
+- Los checks de recibo R12 (3/3) verifican autorización y códigos HTTP, pero no demuestran todos los campos del payload ni su correspondencia completa con préstamo/modalidad; R12 queda parcial. La suite backend actual pasó `SystemTest` 21/21 y `PoliciesTest` 5/5. La prueba natural ROOM (5/5) es independiente del fixture P05 y no mutó timestamps.
+
+Al corte documentado en las matrices hay **12 requisitos aprobados y 5 parciales**: R05, R08, R11, R12 y R16. Las brechas parciales quedan explicitadas allí: pruebas con muestra/sensor son software TEST, no hardware biométrico/RFID autorizado; falta cerrar el conjunto de reglas/retención por modalidad; el payload del recibo necesita aserciones de contenido/correspondencia; y no hay una aserción directa de que el monto HOME `EXEMPT` sea 0 CLP. Estos estados no constituyen un cierre global.
+
+Las PMR-01 a PMR-06 se mantienen **NO EJECUTADAS** en 1440×900 y 390×844. Las corridas Playwright usan emulación y no sustituyen la intervención manual. Los denominadores históricos del corte 2026-12-02 (incluidos 472/472 checks core) no se recalculan con estas ejecuciones complementarias. No se ejecutó Oracle con escrituras, SMTP real, biometría física ni RFID real; Mail usa TEST. Véanse [`matriz-final.csv`](matriz-final.csv), [`inventario-flujos.csv`](inventario-flujos.csv), [`ejecuciones.csv`](ejecuciones.csv), [`protocolos.md`](protocolos.md) e [`indice-evidencias.md`](indice-evidencias.md). `informe-final.md` queda reservado para la redacción del usuario.

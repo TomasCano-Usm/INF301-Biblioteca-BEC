@@ -99,3 +99,17 @@ RUN26/27 pasaron 34/34 checks P05 por corrida. El fixture adelantó `dueAt` dire
 - [Registro JSON saneado](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/RUN-E3-UI-H2-20261202A.json): 16/16 grupos, 101 eventos HTTP (97×200 y 4×201), cero errores JavaScript y viewports 390×844, 768×1024, 1024×768 y 1440×900.
 - Capturas seleccionadas: [reservas](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P03-account-reservations.png), [cuenta GraphQL](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P03-cuenta-graphQL.png), [devolución](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P07-devolucion-salida.png), [morosidad](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P08-morosidad.png), [comprobante](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P09-comprobante.png), [bandeja TEST](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/P10-bandeja-test.png), [móvil 390×844](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/responsive-390x844.png) y [escritorio 1440×900](evidencias/ui-h2/RUN-E3-UI-H2-20261202A/responsive-1440x900.png).
 - Evidencia suplementaria de UI con datos sintéticos y Mail TEST; el run no afirma una comprobación independiente de persistencia DB, no es el PMR manual y no se agrega al denominador core ni acredita Oracle.
+
+## Evidencia H2 complementaria — 2026-12-04
+
+El archivo [resumen saneado 2026-12-04](evidencias/resumen-saneado-20261204.json) contiene el registro allowlist de las ejecuciones recientes. Excluye correlaciones, IDs de datos/personas, correos, tokens, credenciales, cuerpos, logs crudos y runtime; los artefactos originales permanecen fuera de este expediente.
+
+- **P02/P03/P05:** RUN30, RUN31 y RUN32 aprobaron 90/90 checks cada uno. El resumen conserva el commit backend, los hashes de frontend y el hash de JAR individual; los tres JAR tienen hashes distintos. El fixture `dueAt` de P05 fue adelantado en H2 y no demuestra vencimiento natural.
+- **R01:** matriz automatizada de roles 18/18 y observación natural de sesión HTTP expirada (`/api/auth/me`, 401); el observer de TTL no prueba GraphQL tras expirar la sesión.
+- **R02/R07:** Inventory rerun13,37/37 checks; incluye CRUD/copias/stock, persistencia tras recarga y reautenticación, filtros individuales, conteos ROOM y paginación.
+- **R05/R06/R11:** UI rerun7 y rerun8,17/17 cada una; datos sintéticos, muestra de identidad TEST y Mail TEST. No son hardware biométrico/RFID, SMTP real, persistencia DB independiente ni PMR.
+- **R12:** receipt API 3/3 checks de acceso/estado: recibo HOME propio 200, titular distinto 403 y modalidad ROOM 409. El payload del recibo y su correspondencia completa préstamo/modalidad no se asertan; R12 permanece PARCIAL.
+- **R13:** ROOM natural 5/5 checks en H2, sin mutar timestamps; evidencia separada del fixture artificial P05.
+- **JUnit/H2:** `SystemTest` 21/21 y `PoliciesTest` 5/5 en el commit consignado en el JSON, sin fallas, errores ni omitidas. Incluye preparación visible, aviso HOME y límites de sanción; R16 sigue PARCIAL porque falta afirmar directamente `amount=0` para HOME `EXEMPT`.
+
+Estos registros complementan, pero no reescriben ni amplían los denominadores históricos del corte 2026-12-02. Los requisitos parciales al corte actual son R05, R08, R11, R12 y R16. El protocolo PMR-01..06 continúa pendiente de intervención humana en 1440×900 y 390×844; estas pruebas automatizadas no son sustituto.
