@@ -770,6 +770,45 @@ def main() -> int:
             total=filtered.get("total"),
             returned=len(filtered.get("items", [])),
         )
+        individual_filters = [
+            ("q", {"q": r07_title}, 1),
+            ("title", {"title": r07_title}, 1),
+            ("author", {"author": "Autor sintético"}, 1),
+            ("type", {"type": "BOOK"}, 1),
+            ("publisher", {"publisher": "Editorial TEST"}, 1),
+            ("subcategory", {"subcategory": "Pruebas sintéticas"}, 1),
+            ("availability IN_ROOM", {"availability": "IN_ROOM"}, 1),
+            ("availability UNAVAILABLE", {"availability": "UNAVAILABLE"}, 1),
+            ("availability AVAILABLE", {"availability": "AVAILABLE"}, 0),
+        ]
+        for filter_name, filter_params, expected_total in individual_filters:
+            scoped_params = (
+                filter_params
+                if "q" in filter_params
+                else {"q": r07_title, **filter_params}
+            )
+            filter_query = urllib.parse.urlencode(scoped_params)
+            filter_status, filter_result = api.call(
+                "GET", f"/catalog?{filter_query}"
+            )
+            filter_items = filter_result.get("items", [])
+            fixture_matches = (
+                expected_total == 0
+                and filter_result.get("total") == 0
+                and not filter_items
+            ) or (
+                expected_total == 1
+                and filter_result.get("total") == 1
+                and len(filter_items) == 1
+                and filter_items[0].get("id") == room_document_id
+            )
+            check(
+                f"R07 individual {filter_name} filter returns expected fixture set",
+                filter_status == 200 and fixture_matches,
+                status=filter_status,
+                total=filter_result.get("total"),
+                returned=len(filter_items),
+            )
 
         page.get_by_role("button", name="Colección", exact=True).click()
         expect(page.get_by_role("heading", name="Colecciones", exact=True)).to_be_visible()
